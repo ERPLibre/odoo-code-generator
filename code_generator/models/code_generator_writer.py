@@ -3589,6 +3589,7 @@ _logger = logging.getLogger(__name__)"""
         if inherit_default != actual_default:
             dct_field_attr_diff["default"] = inherit_default
 
+    @api.model_create_multi
     def create(self, vals_list):
         """
         Create log of code generator writer
