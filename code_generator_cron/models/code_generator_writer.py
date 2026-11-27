@@ -88,7 +88,6 @@ class CodeGeneratorWriter(models.Model):
                         ),
                         interval_number=ir_cron_id.interval_number,
                         interval_type=ir_cron_id.interval_type,
-                        numbercall=ir_cron_id.numbercall,
                         nextcall_template=self._process_nextcall(ir_cron_id),
                         var_model_id=var_model_id,
                         state=ir_cron_id.state,
@@ -108,7 +107,6 @@ class CodeGeneratorWriter(models.Model):
         user_id_ref="base.user_root",
         interval_number=1,
         interval_type="days",
-        numbercall=-1,
         nextcall_template="(datetime.now() + timedelta(days=1)).strftime('%Y-%m-%d 03:00:00')",
         var_model_id="model_db_backup",
         state="code",
@@ -126,7 +124,6 @@ class CodeGeneratorWriter(models.Model):
             cw.emit(f'("user_id", "=", env.ref(\'{user_id_ref}\').id),')
             cw.emit(f'("interval_number", "=", {interval_number}),')
             cw.emit(f'("interval_type", "=", "{interval_type}"),')
-            cw.emit(f'("numbercall", "=", {numbercall}),')
             cw.emit(f'("nextcall_template" , "=", "{nextcall_template}"),')
             cw.emit(f'("model_id", "=", {var_model_id}.id),')
             cw.emit(f'("state", "=", "{state}"),')
@@ -139,7 +136,6 @@ class CodeGeneratorWriter(models.Model):
                 cw.emit(f"\"user_id\": env.ref('{user_id_ref}').id,")
                 cw.emit(f'"interval_number": {interval_number},')
                 cw.emit(f'"interval_type": "{interval_type}",')
-                cw.emit(f'"numbercall": {numbercall},')
                 cw.emit(f'"nextcall_template": "{nextcall_template}",')
                 cw.emit(f'"model_id": {var_model_id}.id,')
                 cw.emit(f'"state": "{state}",')
@@ -251,13 +247,10 @@ class CodeGeneratorWriter(models.Model):
                     str(ir_cron_id.interval_number),
                 ),
                 E.field({"name": "interval_type"}, ir_cron_id.interval_type),
-                # E.field({"name": "numbercall"}, str(ir_cron_id.numbercall)),
-                E.field({"name": "numbercall"}, "-1"),
-                E.field({"name": "model_id", "ref": model_id_name}),
-                E.field({"name": "state"}, ir_cron_id.state),
-                E.field({"name": "code"}, ir_cron_id.code),
             ]
 
+            # Odoo 18 has no numbercall: a cron runs until it is deactivated.
+            # nextcall follows interval_type, the order of Odoo's own data.
             if ir_cron_id.nextcall_template:
                 nextcall_field = ir_cron_id.nextcall_template
                 lst_field.append(
@@ -268,6 +261,11 @@ class CodeGeneratorWriter(models.Model):
                 lst_field.append(
                     E.field({"name": "nextcall", "eval": nextcall_field})
                 )
+            lst_field += [
+                E.field({"name": "model_id", "ref": model_id_name}),
+                E.field({"name": "state"}, ir_cron_id.state),
+                E.field({"name": "code"}, ir_cron_id.code),
+            ]
             # else:
             #     lst_field.append(
             #         E.field(
