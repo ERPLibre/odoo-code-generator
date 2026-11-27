@@ -238,22 +238,23 @@ class IrModel(models.Model):
             )
         )
 
-    # @api.constrains("model")
-    # def _check_model_name(self):
-    #     for model in self:
-    #         if model.state == "manual":
-    #             if not model.m2o_module and not model.model.startswith("x_"):
-    #                 raise ValidationError(
-    #                     _("The model name must start with 'x_'.")
-    #                 )
-    #         if not models.check_object_name(model.model):
-    #             raise ValidationError(
-    #                 _(
-    #                     "The model name %s can only contain lowercase"
-    #                     " characters, digits, underscores and dots."
-    #                 )
-    #                 % model.model
-    #             )
+    @api.constrains("model")
+    def _check_model_name(self):
+        # A model owned by a generator (m2o_module) is created in the manual
+        # state under the name of the module it generates, so the x_ prefix
+        # Odoo demands of manual models does not apply; its name must still
+        # be a valid model name. Every other model keeps Odoo's checks.
+        generated = self.filtered("m2o_module")
+        for model in generated:
+            if not models.check_object_name(model.model):
+                raise ValidationError(
+                    _(
+                        "The model name %s can only contain lowercase"
+                        " characters, digits, underscores and dots."
+                    )
+                    % model.model
+                )
+        return super(IrModel, self - generated)._check_model_name()
 
     def get_rec_name(self):
         return self.rec_name if self.rec_name else self._rec_name
