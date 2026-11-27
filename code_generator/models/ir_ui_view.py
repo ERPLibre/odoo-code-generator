@@ -31,6 +31,30 @@ class IrUiView(models.Model):
         ondelete="cascade",
     )
 
+    def _validate_tag_button(self, node, name_manager, node_info):
+        # A model a generator builds is a manual model: its methods exist
+        # only in the module it generates, declared meanwhile as
+        # code.generator.model.code records. A type="object" button naming
+        # one of those declared methods is valid here; any other button
+        # keeps Odoo's check, which wants the method on the model's class.
+        name = node.get("name")
+        if (
+            node_info["validate"]
+            and node.get("type") == "object"
+            and not node.get("special")
+            and name
+            and not getattr(name_manager.model, name, None)
+            and self.env["code.generator.model.code"].search_count(
+                [
+                    ("name", "=", name),
+                    ("m2o_model.model", "=", name_manager.model._name),
+                ],
+                limit=1,
+            )
+        ):
+            return
+        return super()._validate_tag_button(node, name_manager, node_info)
+
     @api.depends("m2o_model")
     def _compute_is_code_generator(self):
         for rec in self:
