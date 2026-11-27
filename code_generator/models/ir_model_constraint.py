@@ -25,7 +25,7 @@ def sql_constraint(el_self, constraints):
 
     def process(key, definition):
         conname = "%s_%s" % (el_self._table, key)
-        current_definition = tools.constraint_definition(
+        current_definition = tools.sql.constraint_definition(
             cr, el_self._table, conname
         )
         if not current_definition:
