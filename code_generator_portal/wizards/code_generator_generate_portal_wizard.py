@@ -114,7 +114,6 @@ class CodeGeneratorGeneratePortalWizard(models.TransientModel):
         self.generate_portal_form_model(o2m_models, self.code_generator_id.name)
         if self.portal_enable_create:
             self.generate_portal_create_model(o2m_models, self.code_generator_id.name)
-            self.generate_portal_assets(o2m_models, self.code_generator_id.name)
 
         o2m_models.add_model_inherit("portal.mixin")
 
@@ -1023,21 +1022,6 @@ for {var_name} in self:
             lst_views.append(view_value)
 
         return lst_views
-
-    def generate_portal_assets(self, o2m_models, module_name):
-        has_field_type_date = self.code_generator_id.has_field_type_date()
-        if has_field_type_date:
-            qweb_name = "Portal assets frontend"
-            model_created = o2m_models[0]
-            module_name = self.code_generator_id.name
-            content = f"""<xpath expr="//script[last()]" position="after">
-<script type="text/javascript" src="/{module_name}/static/src/js/portal.{module_name}.js" />
-</xpath>"""
-            key = f"assets_frontend_{self.code_generator_id.name}_portal"
-            inherit_id = self.env.ref("web.assets_frontend").id
-            view_value = self._create_ui_view(
-                content, key, qweb_name, None, inherit_id, model_created
-            )
 
     def generate_portal_create_model(self, o2m_models, module_name):
         model_created = o2m_models[0]

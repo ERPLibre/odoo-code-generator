@@ -168,6 +168,9 @@ class CodeGeneratorWriter(models.Model):
         cg_data = code_generator_data.get_code_generator_data(self.env)
 
         # TODO this feature need to be in framework, and not copied on each module who need it
+        # The script requires web.dom_ready, web.time, web.ajax and web_editor
+        # odoo.define names that Odoo 18 no longer defines: it is written but
+        # joins no asset bundle, where its loader would report them unmet.
 
         module_name_javascript = f"{module.name}.{module.name}_portal"
 
