@@ -21,7 +21,6 @@ from PIL import Image
 
 from odoo import api, fields, models
 from odoo.models import MAGIC_COLUMNS, is_definition_class
-from odoo.tools.misc import mute_logger
 
 from .. import code_generator_data
 from ..extractor_controller import ExtractorController
@@ -577,20 +576,18 @@ class CodeGeneratorWriter(models.Model):
         for lang_local, lang_ISO in lst_lang:
             translation_file = os.path.join(i18n_path, f"{lang_ISO}.po")
 
-            if not self.env["ir.translation"].search([("lang", "=", lang_local)]):
-                with mute_logger("odoo.addons.base.models.ir_translation"):
-                    self.env["base.language.install"].create(
-                        [{"lang": lang_local, "overwrite": True}]
-                    ).lang_install()
-                self.env["base.update.translations"].create(
-                    [{"lang": lang_local}]
-                ).act_update()
-
-            # Load existing translations
-            # translations = self.env["ir.translation"].search([
-            #     ('lang', '=', lang),
-            #     ('module', '=', module_name)
-            # ])
+            # The export holds the terms of an active language only.
+            # lang_install activates it and loads the terms of every
+            # installed module.
+            if not self.env["res.lang"]._lang_get(lang_local):
+                lang_id = (
+                    self.env["res.lang"]
+                    .with_context(active_test=False)
+                    .search([("code", "=", lang_local)])
+                )
+                self.env["base.language.install"].create(
+                    [{"lang_ids": [(6, 0, lang_id.ids)], "overwrite": True}]
+                ).lang_install()
 
             export = self.env["base.language.export"].create(
                 [
