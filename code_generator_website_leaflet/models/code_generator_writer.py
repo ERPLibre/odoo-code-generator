@@ -237,6 +237,13 @@ class CodeGeneratorWriter(models.Model):
         destination_directory = os.path.join("static", "src")
         source_directory = os.path.join(module_path, "static", "src")
         cg_data.copy_directory(source_directory, destination_directory)
+        # The leaflet libraries live under static/lib: Odoo 18 turns every
+        # script of static/src into an ES module, where their UMD wrapper
+        # would not define the global L
+        cg_data.copy_directory(
+            os.path.join(module_path, "static", "lib"),
+            os.path.join("static", "lib"),
+        )
 
         destination_file = os.path.join(destination_directory, "scss", "leaflet.scss")
         source_file = os.path.join(source_directory, "scss", "leaflet.scss")
@@ -259,21 +266,19 @@ class CodeGeneratorWriter(models.Model):
 
         cg_data = code_generator_data.get_code_generator_data(self.env)
 
+        # An Odoo 18 public widget, an ES module of the frontend bundle; the
+        # leaflet libraries, loaded before it, define the global L
         content = (
-            """function force_refresh_map(map) {
+            """import publicWidget from "@web/legacy/js/public/public_widget";
+import { rpc } from "@web/core/network/rpc";
+
+function force_refresh_map(map) {
     map.invalidateSize(true);
 
     setTimeout(function () {
         force_refresh_map(map);
     }, 1000);
 }
-
-"""
-            f"odoo.define('{module.name}.animation', function (require)"
-            """ {
-    'use strict';
-
-    var sAnimation = require('website.content.snippets.animation');
 
     var lat = 55.505,
         lng = 38.6611378,
@@ -286,16 +291,16 @@ class CodeGeneratorWriter(models.Model):
         features = '',
         geojson = '';
 
-    sAnimation.registry.website_leaflet = sAnimation.Class.extend({
+    publicWidget.registry.website_leaflet = publicWidget.Widget.extend({
         """
             f"selector: '.{module.name}',"
             """
 
         start: function () {
             var self = this;
-            var def = this._rpc({route: '"""
+            var def = rpc('"""
             f"/{module.name}/map/config"
-            """'}).then(function (data) {
+            """').then(function (data) {
                 // $timeline.empty();
                 // $goal.empty();
                 // $progression.empty();
@@ -305,7 +310,7 @@ class CodeGeneratorWriter(models.Model):
                     return;
                 }
 
-                if (_.isEmpty(data)) {
+                if (!Object.keys(data).length) {
                     return;
                 }
 
@@ -421,12 +426,10 @@ class CodeGeneratorWriter(models.Model):
                 map.on('click', onMapClick);
             });
 
-            return $.when(this._super.apply(this, arguments), def);
+            return Promise.all([this._super.apply(this, arguments), def]);
         }
-    })
-
-});
-        """
+    });
+"""
         )
 
         file_path = os.path.join("static", "src", "js", "website.leaflet.animation.js")
@@ -499,14 +502,14 @@ class CodeGeneratorWriter(models.Model):
         )
         lst_template_xml.append(template_xml)
 
-        # Only the stylesheets join the frontend bundle. The animation script
-        # is an odoo.define module requiring website.content.snippets.animation,
-        # a name that Odoo 18 no longer defines: in the bundle, its loader
-        # would report it as unmet on every page of the site, and the
-        # leaflet libraries serve that script only.
+        # The frontend bundle gets the stylesheets, then the leaflet libraries
+        # before the public widget that uses them
         for path in (
             "static/src/scss/leaflet.scss",
             "static/src/scss/leaflet_custom.scss",
+            "static/lib/leaflet/leaflet.js",
+            "static/lib/leaflet/leaflet-providers.js",
+            "static/src/js/website.leaflet.animation.js",
         ):
             cg_data.add_manifest_asset("web.assets_frontend", f"{module.name}/{path}")
 

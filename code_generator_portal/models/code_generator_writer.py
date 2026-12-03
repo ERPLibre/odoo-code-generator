@@ -168,63 +168,40 @@ class CodeGeneratorWriter(models.Model):
         cg_data = code_generator_data.get_code_generator_data(self.env)
 
         # TODO this feature need to be in framework, and not copied on each module who need it
-        # The script requires web.dom_ready, web.time, web.ajax and web_editor
-        # odoo.define names that Odoo 18 no longer defines: it is written but
-        # joins no asset bundle, where its loader would report them unmet.
-
-        module_name_javascript = f"{module.name}.{module.name}_portal"
+        # A public widget per date input group of the portal forms: Odoo 18's
+        # datetime_picker service, as website forms use it, edits a date or
+        # a datetime field. A float time field (o_website_form_clock) stays a
+        # plain hh:mm input, the picker having no time-only mode.
+        widget_name = f"{module.name}_portal_date"
 
         content = (
-            f"odoo.define('{module_name_javascript}', function (require) "
-            + """{
-    'use strict';
+            """import publicWidget from "@web/legacy/js/public/public_widget";
 
-    require('web.dom_ready');
-    let time = require('web.time');
-    let ajax = require('web.ajax');
-    let base = require('web_editor.base');
-    let context = require('web_editor.context');
+publicWidget.registry."""
+            + widget_name
+            + """ = publicWidget.Widget.extend({
+    selector: ".input-group.date",
 
-    function load_locale() {
-        let url = "/web/webclient/locale/" + context.get().lang || 'en_US';
-        return ajax.loadJS(url);
-    }
-
-    let ready_with_locale = $.when(base.ready(), load_locale());
-    ready_with_locale.then(function () {
-        _.each($('.input-group.date'), function (date_field) {
-            let minDate = $(date_field).data('mindate') || moment({y: 1900});
-            let maxDate = $(date_field).data('maxdate') || moment().add(200, "y");
-            let options = {
-                minDate: minDate,
-                maxDate: maxDate,
-                calendarWeeks: true,
-                icons: {
-                    time: 'fa fa-clock-o',
-                    date: 'fa fa-calendar',
-                    next: 'fa fa-chevron-right',
-                    previous: 'fa fa-chevron-left',
-                    up: 'fa fa-chevron-up',
-                    down: 'fa fa-chevron-down',
+    start: function () {
+        let input = this.el.querySelector("input");
+        if (input && !input.classList.contains("o_website_form_clock")) {
+            this._disableDateTimePicker = this.call("datetime_picker", "create", {
+                target: input,
+                pickerProps: {
+                    type: input.classList.contains("o_website_form_date") ? "date" : "datetime",
                 },
-                locale: moment.locale(),
-                allowInputToggle: true,
-                keyBinds: null,
-            };
-            if ($(date_field).find(".o_website_form_date").length > 0) {
-                options.format = time.getLangDateFormat();
-            } else if ($(date_field).find(".o_website_form_clock").length > 0) {
-                // options.format = time.getLangTimeFormat();
-                options.format = "HH:mm";
-                options.defaultDate = moment("00:00", "HH:mm");
-            } else {
-                options.format = time.getLangDatetimeFormat();
-            }
-            $('#' + date_field.id).datetimepicker(options);
-        })
-    });
-})
-        """
+            }).enable();
+        }
+        return this._super.apply(this, arguments);
+    },
+    destroy: function () {
+        if (this._disableDateTimePicker) {
+            this._disableDateTimePicker();
+        }
+        this._super.apply(this, arguments);
+    },
+});
+"""
         )
 
         file_path = os.path.join(
@@ -234,6 +211,7 @@ class CodeGeneratorWriter(models.Model):
             f"portal.{module.name}.js",
         )
         cg_data.write_file_str(file_path, content)
+        cg_data.add_manifest_asset("web.assets_frontend", f"{module.name}/{file_path}")
 
     def _cb_set_portal_controller_file(self, module, cw):
         o2m_models = (

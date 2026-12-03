@@ -432,59 +432,57 @@ class CodeGeneratorWriter(models.Model):
         code_inside_empty_data = cw_inside_empty_data.render()
         code_destroy = cw_destroy.render()
 
+        # An Odoo 18 public widget, an ES module of the frontend bundle. The
+        # code stays within the ES5 syntax that pyjsparser reads, apart from
+        # the import declarations: extractor_controller parses this file to
+        # find the fields a snippet shows.
         content = (
-            f"odoo.define('{code_generator_snippet_id.module_snippet_name}.animation',"
-            " function"
-            " (require)"
-            """ {
-    'use strict';
+            """import publicWidget from "@web/legacy/js/public/public_widget";
+import { rpc } from "@web/core/network/rpc";
 
-    let sAnimation = require('website.content.snippets.animation');
-
-    sAnimation.registry."""
+publicWidget.registry."""
             f"{code_generator_snippet_id.module_snippet_name}"
-            """ = sAnimation.Class.extend({
-        """
+            """ = publicWidget.Widget.extend({
+    """
             "selector:"
             f" '.{code_generator_snippet_id.get_snippet_template_class()}',"
             """
 
-        start: function () {
-            let self = this;
-            """ + header_event_list + """
-            let def = this._rpc({route: '"""
+    start: function () {
+        let self = this;
+        """ + header_event_list + """
+        let def = rpc('"""
             f"{url}"
-            """'}).then(function (data) {
+            """').then(function (data) {
 
-                if (data.error) {
-                    return;
-                }
+            if (data.error) {
+                return;
+            }
 
 """
             + code_before_empty_data
             + """
-                if (_.isEmpty(data)) {"""
+            if (!Object.keys(data).length) {"""
             + code_inside_empty_data
             + """return;
-                }
+            }
 
 """
             + code
             + """
-            });
+        });
 
-            return $.when(this._super.apply(this, arguments), def);
-        },
-        destroy: function () {
-            this._super.apply(this, arguments);
-            if (this._$loadedContent) {"""
+        return Promise.all([this._super.apply(this, arguments), def]);
+    },
+    destroy: function () {
+        this._super.apply(this, arguments);
+        if (this._$loadedContent) {"""
             + code_destroy
             + """
-            }
-        },
-    })
+        }
+    },
 });
-        """
+"""
         )
 
         file_path = os.path.join(
@@ -494,6 +492,10 @@ class CodeGeneratorWriter(models.Model):
             f"website.{code_generator_snippet_id.module_snippet_name}.animation.js",
         )
         cg_data.write_file_str(file_path, content)
+        cg_data.add_manifest_asset(
+            "web.assets_frontend",
+            f"{code_generator_snippet_id.code_generator_id.name}/{file_path}",
+        )
 
     def _set_website_snippet_static_scss_file(self, code_generator_snippet_id):
         """
@@ -967,10 +969,9 @@ class CodeGeneratorWriter(models.Model):
                 )
                 lst_template_xml.append(template_xml)
 
-        # Only the stylesheets join the frontend bundle. The animation script
-        # is an odoo.define module requiring website.content.snippets.animation,
-        # a name that Odoo 18 no longer defines: in the bundle, its loader
-        # would report it as unmet on every page of the site.
+        # The stylesheet of each snippet joins the frontend bundle, as its
+        # script does when _set_website_snippet_static_javascript_file
+        # writes one
         for snippet_id in lst_snippet_id:
             cg_data.add_manifest_asset(
                 "web.assets_frontend",

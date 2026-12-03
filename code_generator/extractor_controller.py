@@ -4,6 +4,7 @@
 import glob
 import logging
 import os
+import re
 from collections import defaultdict
 from xml.dom import Node, minidom
 
@@ -100,7 +101,12 @@ class ExtractorController:
                     # TODO optimize, this is call for each model, but it's a unique result
                     for js_file in lst_js_file:
                         with open(js_file, "r") as f:
-                            js_code = f.read()
+                            # pyjsparser reads ECMAScript 5.1 only: the
+                            # import declarations of an ES module go, the
+                            # widget body is the part searched
+                            js_code = re.sub(
+                                r"^import .*?;$", "", f.read(), flags=re.M | re.S
+                            )
                             token_js = parse(js_code)
                             lst_field_founded_name = []
                             self.recursive_search_field_text(
