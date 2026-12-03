@@ -912,7 +912,7 @@ class CodeGeneratorWriter(models.Model):
                                             " code_generator_id.id,"
                                         )
                                         cw.emit(
-                                            "'template_generate_website_snippet_controller_feature':"
+                                            "'controller_feature':"
                                             f" '{module.template_generate_website_snippet_controller_feature}',"
                                         )
                                         if module.template_generate_website_enable_javascript:
