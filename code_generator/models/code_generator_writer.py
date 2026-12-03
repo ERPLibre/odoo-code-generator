@@ -756,13 +756,14 @@ class CodeGeneratorWriter(models.Model):
                 lst_depend = module.dependencies_id.mapped(
                     lambda did: py_str(did.depend_id.name)
                 )
-                lst_depend = sorted(lst_depend)
                 # Remove exclude_dependencies_str
                 if module.exclude_dependencies_str:
                     lst_exclude_depend = [
                         py_str(a) for a in module.exclude_dependencies_str.split(";")
                     ]
-                    lst_depend = list(set(lst_depend) - set(lst_exclude_depend))
+                    lst_depend = set(lst_depend) - set(lst_exclude_depend)
+                # Sorted last: a set's order follows the per-process str hash
+                lst_depend = sorted(lst_depend)
                 cw.emit_list(lst_depend, ("[", "]"), before="'depends': ", after=",")
 
             if module.external_dependencies_id and [
