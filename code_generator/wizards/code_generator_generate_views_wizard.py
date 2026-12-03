@@ -276,6 +276,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
         )
         lst_model_id = self.env["ir.model"].browse([a.id for a in lst_model])
 
+        dct_menu_state = {}
         for model_id in lst_model_id:
             lst_view_generated = []
 
@@ -557,6 +558,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                 model_id.m2o_module,
                 lst_view_generated,
                 lst_model_id,
+                dct_menu_state,
             )
 
         # for model_id in o2m_models_view_form:
@@ -2721,17 +2723,37 @@ pass''',
             ]
         )
 
-    def _generate_menu(self, model_created, module, lst_view_generated, model_ids):
+    def _generate_menu(
+        self,
+        model_created,
+        module,
+        lst_view_generated,
+        model_ids,
+        dct_menu_state=None,
+    ):
+        """Create the menus and the action window of model_created.
+
+        dct_menu_state carries, from one model to the next of the same
+        run, the root and parent menus already created, the group and
+        parent menus by name and the last child sequence: every model of
+        a module hangs under one root menu, in sequence. Without it, each
+        call starts a new root menu."""
         if self.disable_generate_menu:
             return
 
-        generated_root_menu = None
-        generated_parent_menu = None
-        dct_group_generated_menu = {}
-        dct_parent_generated_menu = {}
+        if dct_menu_state is None:
+            dct_menu_state = {}
+        generated_root_menu = dct_menu_state.get("generated_root_menu")
+        generated_parent_menu = dct_menu_state.get("generated_parent_menu")
+        dct_group_generated_menu = dct_menu_state.setdefault(
+            "dct_group_generated_menu", {}
+        )
+        dct_parent_generated_menu = dct_menu_state.setdefault(
+            "dct_parent_generated_menu", {}
+        )
         lst_group_generated_menu_name = []
         lst_parent_generated_menu_name = []
-        nb_sub_menu = 0
+        nb_sub_menu = dct_menu_state.get("nb_sub_menu", 0)
 
         # TODO no menu is generated in case of module is not an application
         #  and it creates new views, because cannot find views to attach it.
@@ -2759,6 +2781,7 @@ pass''',
                     "m2o_module": module.id,
                 }
                 generated_root_menu = self.env["ir.ui.menu"].create([v])
+                dct_menu_state["generated_root_menu"] = generated_root_menu
             if not generated_parent_menu:
                 v = {
                     "name": _("Menu"),
@@ -2768,6 +2791,7 @@ pass''',
                     "m2o_module": module.id,
                 }
                 generated_parent_menu = self.env["ir.ui.menu"].create([v])
+                dct_menu_state["generated_parent_menu"] = generated_parent_menu
 
         # Create list of menu_parent
         if not lst_parent_generated_menu_name:
@@ -2941,6 +2965,7 @@ pass''',
             )
 
             nb_sub_menu += 1
+            dct_menu_state["nb_sub_menu"] = nb_sub_menu
 
             v = {
                 "name": menu_name,
