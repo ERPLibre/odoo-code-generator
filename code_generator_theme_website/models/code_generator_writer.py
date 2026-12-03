@@ -123,13 +123,14 @@ class CodeGeneratorWriter(models.Model):
         cw.emit("// Presets")
         cw.emit("//" + "-" * 78)
         cw.emit()
-        cw.emit("$o-website-values-palettes: (")
+        # The presets are a list of maps. append() builds the one-element
+        # list: the "((...),)" form of Odoo's own themes relies on its
+        # trailing comma, which prettier removes, and without it the parens
+        # hold a bare map that map-merge then rejects
+        cw.emit("$o-website-values-palettes: append((), (")
         with cw.indent():
-            cw.emit("(")
-            with cw.indent():
-                cw.emit(f"'color-palettes-name': '{palette_name}',")
-            cw.emit("),")
-        cw.emit(");")
+            cw.emit(f"'color-palettes-name': '{palette_name}',")
+        cw.emit("));")
         cw.emit()
         cw.emit("//" + "-" * 78)
         cw.emit("// Colors")
