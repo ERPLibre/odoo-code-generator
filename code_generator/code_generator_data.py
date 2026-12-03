@@ -44,6 +44,8 @@ class CodeGeneratorData:
         self._reports_path = "report"
         self._static_description_path = os.path.join("static", "description")
         self._lst_manifest_data_files = []
+        # Bundle name -> file paths, written in the manifest "assets" key
+        self._dct_manifest_assets = {}
         self._dct_import_dir = defaultdict(list)
         self._dct_extra_module_init_path = defaultdict(list)
         self._dct_view_id = {}
@@ -176,6 +178,18 @@ class CodeGeneratorData:
     @property
     def lst_manifest_data_files(self):
         return self._lst_manifest_data_files
+
+    @property
+    def dct_manifest_assets(self):
+        return self._dct_manifest_assets
+
+    def add_manifest_asset(self, bundle, path):
+        """Declare ``path``, relative to the addons directory, in the asset
+        ``bundle`` of the manifest; a path already declared there is kept
+        once, at its first place."""
+        lst_path = self._dct_manifest_assets.setdefault(bundle, [])
+        if path not in lst_path:
+            lst_path.append(path)
 
     @property
     def lst_import_dir(self):

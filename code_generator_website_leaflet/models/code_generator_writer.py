@@ -496,56 +496,16 @@ class CodeGeneratorWriter(models.Model):
         )
         lst_template_xml.append(template_xml)
 
-        # website.assets_primary_variables
-        lst_link = [
-            E.link(
-                {
-                    "rel": "stylesheet",
-                    "type": "text/scss",
-                    "href": f"/{module.name}/static/src/scss/leaflet.scss",
-                }
-            ),
-            E.link(
-                {
-                    "rel": "stylesheet",
-                    "type": "text/scss",
-                    "href": (f"/{module.name}/static/src/scss/leaflet_custom.scss"),
-                }
-            ),
-        ]
-        lst_script = [
-            E.script(
-                {
-                    "type": "text/javascript",
-                    "src": f"/{module.name}/static/src/js/website.leaflet.animation.js",
-                }
-            ),
-            E.script(
-                {
-                    "type": "text/javascript",
-                    "src": f"/{module.name}/static/src/js/lib/leaflet.js",
-                }
-            ),
-            E.script(
-                {
-                    "type": "text/javascript",
-                    "src": f"/{module.name}/static/src/js/lib/leaflet-providers.js",
-                }
-            ),
-        ]
-
-        lst_xpath = [
-            E.xpath({"expr": "//link[last()]", "position": "after"}, *lst_link),
-            E.xpath({"expr": "//script[last()]", "position": "after"}, *lst_script),
-        ]
-        template_xml = E.template(
-            {
-                "id": f"{module.name}_assets_frontend",
-                "inherit_id": "website.assets_frontend",
-            },
-            *lst_xpath,
-        )
-        lst_template_xml.append(template_xml)
+        # Only the stylesheets join the frontend bundle. The animation script
+        # is an odoo.define module requiring website.content.snippets.animation,
+        # a name that Odoo 18 no longer defines: in the bundle, its loader
+        # would report it as unmet on every page of the site, and the
+        # leaflet libraries serve that script only.
+        for path in (
+            "static/src/scss/leaflet.scss",
+            "static/src/scss/leaflet_custom.scss",
+        ):
+            cg_data.add_manifest_asset("web.assets_frontend", f"{module.name}/{path}")
 
         module_file = E.odoo({}, *lst_template_xml)
         data_file_path = os.path.join(cg_data.views_path, "snippets.xml")

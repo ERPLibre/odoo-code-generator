@@ -778,13 +778,6 @@ class CodeGeneratorWriter(models.Model):
             ),
         }
 
-        has_javascript = bool(
-            filter(
-                lambda snippet: snippet.enable_javascript,
-                lst_snippet_id,
-            )
-        )
-
         comment = ET.Comment(" Snippets ")
         lst_template_xml.append(comment)
 
@@ -959,57 +952,15 @@ class CodeGeneratorWriter(models.Model):
                 )
                 lst_template_xml.append(template_xml)
 
-        s_comment = f" Add stylesheet "
-        if has_javascript:
-            s_comment += "and Javascript "
-        comment = ET.Comment(s_comment)
-        lst_template_xml.append(comment)
-        # website.assets_primary_variables
-
-        lst_link = []
-        lst_script = []
+        # Only the stylesheets join the frontend bundle. The animation script
+        # is an odoo.define module requiring website.content.snippets.animation,
+        # a name that Odoo 18 no longer defines: in the bundle, its loader
+        # would report it as unmet on every page of the site.
         for snippet_id in lst_snippet_id:
-            lst_link.append(
-                E.link(
-                    {
-                        "rel": "stylesheet",
-                        "type": "text/scss",
-                        "href": f"/{snippet_id.code_generator_id.name}/static/src/scss/{snippet_id.module_snippet_name}.scss",
-                    }
-                )
+            cg_data.add_manifest_asset(
+                "web.assets_frontend",
+                f"{snippet_id.code_generator_id.name}/static/src/scss/{snippet_id.module_snippet_name}.scss",
             )
-            if snippet_id.enable_javascript:
-                lst_script.append(
-                    E.script(
-                        {
-                            "type": "text/javascript",
-                            "src": f"/{snippet_id.code_generator_id.name}/static/src/js/website.{snippet_id.module_snippet_name}.animation.js",
-                        }
-                    )
-                )
-
-        lst_xpath = []
-        if lst_link:
-            lst_xpath.append(
-                E.xpath({"expr": "//link[last()]", "position": "after"}, *lst_link)
-            )
-        if lst_script:
-            lst_xpath.append(
-                E.xpath(
-                    {"expr": "//script[last()]", "position": "after"},
-                    *lst_script,
-                )
-            )
-
-        if lst_xpath:
-            template_xml = E.template(
-                {
-                    "id": "assets_frontend",
-                    "inherit_id": "website.assets_frontend",
-                },
-                *lst_xpath,
-            )
-            lst_template_xml.append(template_xml)
 
         if lst_template_xml:
             module_file = E.odoo({}, *lst_template_xml)

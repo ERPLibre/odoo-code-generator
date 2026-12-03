@@ -796,6 +796,17 @@ class CodeGeneratorWriter(models.Model):
             if lst_data:
                 cw.emit_list(lst_data, ("[", "]"), before="'data': ", after=",")
 
+            # Since Odoo 15 a bundle reads its files from the manifest only
+            if cg_data.dct_manifest_assets:
+                with cw.block(before="'assets':", delim=("{", "}"), after=","):
+                    for bundle, lst_path in cg_data.dct_manifest_assets.items():
+                        cw.emit_list(
+                            [py_str(path) for path in lst_path],
+                            ("[", "]"),
+                            before=f"{py_str(bundle)}: ",
+                            after=",",
+                        )
+
             cw.emit(f"'installable': True,")
 
             self.set_manifest_file_extra(cw, module)
