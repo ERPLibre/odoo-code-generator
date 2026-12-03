@@ -16,11 +16,8 @@ from odoo.models import MAGIC_COLUMNS
 
 from odoo.addons.code_generator import code_generator_data
 
-BREAK_LINE = ["\n"]
 BREAK_LINE_OFF = "\n"
 XML_VERSION_HEADER = '<?xml version="1.0" encoding="utf-8"?>' + BREAK_LINE_OFF
-FROM_ODOO_IMPORTS = ["from odoo import _, api, models, fields"]
-MODEL_HEAD = FROM_ODOO_IMPORTS + BREAK_LINE
 
 
 class CodeGeneratorWriter(models.Model):
@@ -94,32 +91,6 @@ class CodeGeneratorWriter(models.Model):
                 "web.assets_frontend",
                 f"{module.name}/static/src/scss/{file_name}",
             )
-
-    def set_module_python_file(self, module):
-        super(CodeGeneratorWriter, self).set_module_python_file(module)
-        if not module.theme_website:
-            return
-
-        cg_data = code_generator_data.get_code_generator_data(self.env)
-
-        cw = CodeWriter()
-        for line in MODEL_HEAD:
-            str_line = line.strip()
-            cw.emit(str_line)
-
-        cw.emit()
-        cw.emit(f"class {self._get_class_name(module.name)}(models.AbstractModel):")
-        with cw.indent():
-            cw.emit("_inherit = 'theme.utils'")
-        cw.emit()
-        with cw.indent():
-            cw.emit(f"def _{module.name}_post_copy(self, mod):")
-            with cw.indent():
-                cw.emit("self.disable_view('website_theme_install.customize_modal')")
-
-        file_path = os.path.join(cg_data.models_path, f"{module.name}.py")
-
-        cg_data.write_file_str(file_path, cw.render())
 
     def set_module_css_file(self, module):
         super(CodeGeneratorWriter, self).set_module_css_file(module)

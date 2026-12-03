@@ -140,7 +140,7 @@ class CodeGeneratorGenerateThemeWebsiteWizard(models.TransientModel):
             return
 
         for code_generator in self.code_generator_id:
-            code_generator.add_module_dependency(["website_theme_install", "website"])
+            code_generator.add_module_dependency("website")
 
     def generate_theme_website_record(self, module_name):
         """
