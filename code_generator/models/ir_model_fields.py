@@ -113,6 +113,39 @@ FORCE_WIDGET_TYPES = [
 class IrModelFields(models.Model):
     _inherit = "ir.model.fields"
 
+    # Odoo adds a manual field to a model's class only when the class defines
+    # it or its name starts with x_ (BaseModel._add_field). A generator names
+    # the fields of the models it owns (ir.model.m2o_module) as the module it
+    # generates will: on those models only, the prefix rule is lifted through
+    # a context key that _is_manual_name reads. Every other model keeps it.
+    _ANY_FIELD_NAME = "code_generator_any_field_name"
+
+    def _add_manual_fields(self, model):
+        if self._get_manual_field_data(model._name) and self._is_generator_model(
+            model._name
+        ):
+            model = model.with_context(**{self._ANY_FIELD_NAME: True})
+        return super()._add_manual_fields(model)
+
+    @api.model
+    def _is_manual_name(self, name):
+        return bool(
+            self.env.context.get(self._ANY_FIELD_NAME)
+        ) or super()._is_manual_name(name)
+
+    @api.model
+    def _is_generator_model(self, model_name):
+        """Whether a code generator owns the model. Read in SQL: it runs
+        while the registry is being set up, before m2o_module may exist."""
+        cr = self.env.cr
+        if not tools.sql.column_exists(cr, "ir_model", "m2o_module"):
+            return False
+        cr.execute(
+            "SELECT 1 FROM ir_model WHERE model = %s AND m2o_module IS NOT NULL",
+            [model_name],
+        )
+        return bool(cr.fetchone())
+
     code_generator_calendar_view_sequence = fields.Integer(
         string="calendar view sequence",
         default=-1,
