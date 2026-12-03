@@ -465,7 +465,16 @@ class CodeGeneratorData:
                 lst_line = [f"from . import {', '.join(lst_module)}"]
             lst_line += self._dct_extra_module_init_path.get(component, [])
 
-            if cg_module.license == "AGPL-3":
+            # The licence line of the manifest header, when the module
+            # declares one, keeps its exact wording in every __init__.py
+            lst_header_licence = [
+                line.strip()
+                for line in (cg_module.header_manifest or "").split("\n")
+                if line.strip().startswith("# License")
+            ]
+            if lst_header_licence:
+                licence_line = lst_header_licence[0]
+            elif cg_module.license == "AGPL-3":
                 licence_line = (
                     "# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl)"
                 )
