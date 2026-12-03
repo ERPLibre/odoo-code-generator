@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 # © 2021-2025 TechnoLibre (http://www.technolibre.ca)
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl)
-import asyncio
 import copy
 import logging
 import os
 import shutil
 import subprocess
 from collections import defaultdict
-from typing import Tuple
 
 from code_writer import CodeWriter
 from lxml import etree
@@ -452,19 +450,6 @@ class CodeGeneratorData:
         except Exception as e:
             _logger.error(e)
 
-    async def execute_async_subprocess(self, cmd) -> Tuple[str, int]:
-        process = await asyncio.create_subprocess_shell(
-            cmd, stdout=asyncio.subprocess.PIPE
-        )
-        stdout, stderr = await process.communicate()
-        if stdout:
-            result = stdout.decode()
-        else:
-            result = ""
-        if stderr:
-            result += stderr.decode()
-        return result, 0
-
     def generate_python_init_file(self, cg_module):
         for component, lst_module in self._dct_import_dir.items():
             init_path = os.path.join(component, "__init__.py")
@@ -595,184 +580,13 @@ class CodeGeneratorData:
             self._write_kept_xml_files(kept)
 
     def _auto_format(self):
+        """Run ERPLibre's script/maintenance/format.sh on the written module,
+        which formats each file by the norm its repository declares."""
         workspace_path = os.path.normpath(
             os.path.join(os.path.dirname(__file__), "..", "..", "..", "..")
         )
-
-        use_only_erplibre_format = True
-
-        if use_only_erplibre_format:
-            # cmd = f"cd {workspace_path};cp .editorconfig {self.module_path}/"
-            # self.subprocess_cmd(cmd)
-            cmd = (
-                f"cd {workspace_path};./script/maintenance/format.sh"
-                f" {self.module_path}"
-            )
-            self.subprocess_cmd(cmd)
-            # cmd = f"cd {workspace_path};rm {self.module_path}/.editorconfig "
-            # self.subprocess_cmd(cmd)
-
-            _logger.info("End of auto_format")
-            return
-
-        max_col = 79
-        parallel = True
-        use_prettier = True
-        use_format_black = True  # Else, oca-autopep8
-        use_clean_import_isort = True
-        # Manual format with def with programmer style
-        lst_cmd = []
-        for path_file in self.lst_path_file:
-            relative_path = path_file[len(self.module_path) + 1 :]
-            if path_file.endswith(".py"):
-                # TODO not optimal, too many write for nothing
-                if not use_format_black:
-                    lst_line_write = []
-                    has_change = False
-                    with open(path_file, "r") as source:
-                        for line in source.readlines():
-                            if (
-                                line.lstrip().startswith("def ")
-                                or line.lstrip().startswith("return ")
-                            ) and len(line) > max_col - 1:
-                                has_change = True
-                                next_tab_space = line.find("(") + 1
-                                first_cut = max_col
-                                first_cut = line.rfind(", ", 0, first_cut) + 1
-                                first_part = line[:first_cut]
-                                last_part = line[first_cut:].lstrip()
-                                str_line = (
-                                    f"{first_part}\n{' ' * next_tab_space}{last_part}"
-                                )
-                                lst_line_write.append(str_line[:-1])
-                            else:
-                                lst_line_write.append(line[:-1])
-                    if has_change:
-                        self.write_file_lst_content(relative_path, lst_line_write)
-
-            elif path_file.endswith(".js"):
-                if use_prettier:
-                    cmd = f"prettier --write --tab-width 4 {path_file}"
-                    lst_cmd.append(cmd)
-                else:
-                    cmd = (
-                        f"cd {workspace_path};."
-                        f" .venv/bin/activate;css-html-prettify.py {path_file}"
-                    )
-                    lst_cmd.append(cmd)
-
-            elif path_file.endswith(".scss") or path_file.endswith(".css"):
-                if use_prettier:
-                    cmd = f"prettier --write {path_file}"
-                    lst_cmd.append(cmd)
-                else:
-                    cmd = (
-                        f"cd {workspace_path};."
-                        f" .venv/bin/activate;css-html-prettify.py {path_file}"
-                    )
-                    lst_cmd.append(cmd)
-
-            elif path_file.endswith(".html"):
-                if use_prettier:
-                    cmd = f"prettier --write {path_file}"
-                    lst_cmd.append(cmd)
-                else:
-                    cmd = (
-                        f"cd {workspace_path};."
-                        f" .venv/bin/activate;css-html-prettify.py {path_file}"
-                    )
-                    lst_cmd.append(cmd)
-
-            elif path_file.endswith(".xml"):
-                if use_prettier:
-                    if "/data/" in path_file:
-                        # Super size --print-width, because wrapping data break information for translation and
-                        # visual data
-                        cmd = (
-                            "prettier --xml-whitespace-sensitivity ignore"
-                            " --prose-wrap always --tab-width 4"
-                            " --no-bracket-spacing --print-width 999999999"
-                            f" --write {path_file}"
-                        )
-                    else:
-                        cmd = (
-                            "prettier --xml-whitespace-sensitivity ignore"
-                            " --prose-wrap always --tab-width 4"
-                            " --no-bracket-spacing --print-width 120 --write"
-                            f" {path_file}"
-                        )
-
-                    lst_cmd.append(cmd)
-
-        if parallel:
-            # Run in parallel prettier for more speed
-            try:
-                if asyncio.get_event_loop().is_closed():
-                    asyncio.set_event_loop(asyncio.new_event_loop())
-            except Exception as e:
-                _logger.error(e)
-                parallel = False
-
-        if parallel:
-            loop = asyncio.get_event_loop()
-            task_list = [self.execute_async_subprocess(a) for a in lst_cmd]
-            tpl_result = {}
-            try:
-                commands = asyncio.gather(*task_list)
-                tpl_result = loop.run_until_complete(commands)
-            finally:
-                loop.close()
-            for result in tpl_result:
-                _logger.info("prettier " + result[0])
-        else:
-            for cmd in lst_cmd:
-                result = self.subprocess_cmd(cmd)
-                if result:
-                    if use_prettier:
-                        _logger.info(f"prettier {result.decode()}")
-                    else:
-                        _logger.info(f"css-html-prettify {result.decode()}")
-
-        # Optimize import python
-        if use_clean_import_isort:
-            cmd = (
-                f"cd {workspace_path};./.venv.erplibre/bin/isort --profile black -l 79"
-                f" {self.module_path}"
-            )
-            result = self.subprocess_cmd(cmd)
-
-            if result:
-                _logger.info(f"isort {result.decode()}")
-            else:
-                _logger.info("isort no result.")
-
-        # Automatic format
-        # TODO check diff before and after format to auto improvement of generation
-        if use_format_black:
-            cmd = (
-                f"cd {workspace_path};./.venv.erplibre/bin/black -l"
-                f" {max_col} --preview -t py37"
-                f" {self.module_path}"
-            )
-            result = self.subprocess_cmd(cmd)
-
-            if result:
-                _logger.warning(result)
-        else:
-            maintainer_path = os.path.join(
-                workspace_path, "script", "OCA_maintainer-tools"
-            )
-            cpu_count = os.cpu_count()
-            cmd = (
-                f"cd {maintainer_path};. env/bin/activate;cd"
-                f" {workspace_path};oca-autopep8 -j{cpu_count}"
-                f" --max-line-length {max_col} -ari {self.module_path}"
-            )
-            result = self.subprocess_cmd(cmd)
-
-            if result:
-                _logger.warning(result)
-
+        cmd = f"cd {workspace_path};./script/maintenance/format.sh {self.module_path}"
+        self.subprocess_cmd(cmd)
         _logger.info("End of auto_format")
 
 
