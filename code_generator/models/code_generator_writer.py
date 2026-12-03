@@ -1111,6 +1111,13 @@ class CodeGeneratorWriter(models.Model):
                     continue
                 if rfield.name in lst_ignore_field_name:
                     continue
+                # create() drops a value of a field that is neither stored,
+                # nor inherited, nor inversable: writing it exports noise
+                odoo_field = record._fields.get(rfield.name)
+                if odoo_field is not None and not (
+                    odoo_field.store or odoo_field.inherited or odoo_field.inverse
+                ):
+                    continue
                 record_value = getattr(record, rfield.name)
                 child = None
                 if record_value or (
