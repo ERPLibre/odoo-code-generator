@@ -5,9 +5,11 @@ import logging
 import os
 
 from code_writer import CodeWriter
+
 from odoo import api, fields, models, modules, tools
-from odoo.addons.code_generator import code_generator_data
 from odoo.models import MAGIC_COLUMNS
+
+from odoo.addons.code_generator import code_generator_data
 
 _logger = logging.getLogger(__name__)
 
@@ -159,9 +161,7 @@ class CodeGeneratorWriter(models.Model):
             inherit_class="CustomerPortal",
         )
 
-    def _set_website_portal_static_javascript_file(
-        self, module, has_field_type_date
-    ):
+    def _set_website_portal_static_javascript_file(self, module, has_field_type_date):
         if not has_field_type_date:
             return
 
@@ -255,13 +255,9 @@ class CodeGeneratorWriter(models.Model):
 
         for model in o2m_models:
             has_group_by = False
-            cw.emit(
-                "# ------------------------------------------------------------"
-            )
+            cw.emit("# ------------------------------------------------------------")
             cw.emit(f"# My {self._fmt_title(model.model)}")
-            cw.emit(
-                "# ------------------------------------------------------------"
-            )
+            cw.emit("# ------------------------------------------------------------")
             cw.emit(
                 f"def _{self._fmt_underscores(model.model)}_get_page_view_values(self,"
                 f" {self._fmt_underscores(model.model)}, access_token,"
@@ -270,9 +266,7 @@ class CodeGeneratorWriter(models.Model):
             with cw.indent():
                 cw.emit("values = {")
                 with cw.indent():
-                    cw.emit(
-                        f"'page_name': '{self._fmt_underscores(model.model)}',"
-                    )
+                    cw.emit(f"'page_name': '{self._fmt_underscores(model.model)}',")
                     cw.emit(
                         f"'{self._fmt_underscores(model.model)}':"
                         f" {self._fmt_underscores(model.model)},"
@@ -307,8 +301,7 @@ class CodeGeneratorWriter(models.Model):
             with cw.indent():
                 cw.emit("values = self._prepare_portal_layout_values()")
                 cw.emit(
-                    f"{self._fmt_camel(model.model)} ="
-                    f" request.env['{model.model}']"
+                    f"{self._fmt_camel(model.model)} =" f" request.env['{model.model}']"
                 )
                 cw.emit("domain = []")
             cw.emit()
@@ -443,18 +436,14 @@ class CodeGeneratorWriter(models.Model):
                 cw.emit("# pager")
                 cw.emit("pager = portal_pager(")
                 with cw.indent():
-                    cw.emit(
-                        f'url="/my/{self._fmt_underscores(model.model)}s",'
-                    )
+                    cw.emit(f'url="/my/{self._fmt_underscores(model.model)}s",')
                     cw.emit(
                         "url_args={'date_begin': date_begin, 'date_end':"
                         " date_end, 'sortby': sortby, 'filterby':"
                         " filterby, 'search_in': search_in, 'search':"
                         " search},"
                     )
-                    cw.emit(
-                        f"total={self._fmt_underscores(model.model)}_count,"
-                    )
+                    cw.emit(f"total={self._fmt_underscores(model.model)}_count,")
                     cw.emit("page=page,")
                     cw.emit("step=self._items_per_page")
             with cw.indent():
@@ -505,9 +494,7 @@ class CodeGeneratorWriter(models.Model):
                         f"'{self._fmt_underscores(model.model)}s':"
                         f" {self._fmt_underscores(model.model)}s,"
                     )
-                    cw.emit(
-                        f"'page_name': '{self._fmt_underscores(model.model)}',"
-                    )
+                    cw.emit(f"'page_name': '{self._fmt_underscores(model.model)}',")
                     cw.emit("'archive_groups': archive_groups,")
                     cw.emit(
                         "'default_url':"
@@ -621,8 +608,7 @@ class CodeGeneratorWriter(models.Model):
                 ' type="http", auth="user", website=True)'
             )
             cw.emit(
-                f"def create_new_{_fmt_underscores(model_id.model)}(self,"
-                " **kw):"
+                f"def create_new_{_fmt_underscores(model_id.model)}(self," " **kw):"
             )
             with cw.indent():
                 lst_special_field = ["email", "name"]
@@ -697,8 +683,7 @@ class CodeGeneratorWriter(models.Model):
                             f' http.request.env["{field_id.model}"].default_get(["{field_id.name}"]).get("{field_id.name}")'
                         )
                         str_default = (
-                            f'"default_{field_id.name}":'
-                            f" default_{field_id.name}"
+                            f'"default_{field_id.name}":' f" default_{field_id.name}"
                         )
                         lst_default_value.append(str_default)
                     elif field_id.ttype in (
@@ -717,8 +702,7 @@ class CodeGeneratorWriter(models.Model):
                             f' http.request.env["{field_id.model}"].default_get(["{field_id.name}"]).get("{field_id.name}")'
                         )
                         str_default = (
-                            f'"default_{field_id.name}":'
-                            f" default_{field_id.name}"
+                            f'"default_{field_id.name}":' f" default_{field_id.name}"
                         )
                         lst_default_value.append(str_default)
                     elif field_id.ttype in ("binary", "one2many"):
@@ -754,9 +738,7 @@ class CodeGeneratorWriter(models.Model):
                 f'@http.route("/submitted/{_fmt_underscores(model_id.model)}",'
                 ' type="http", auth="user", website=True, csrf=True)'
             )
-            cw.emit(
-                f"def submit_{_fmt_underscores(model_id.model)}(self, **kw):"
-            )
+            cw.emit(f"def submit_{_fmt_underscores(model_id.model)}(self, **kw):")
             with cw.indent():
                 with cw.block(before="vals =", delim=("{", "}")):
                     pass
@@ -780,8 +762,7 @@ class CodeGeneratorWriter(models.Model):
                         cw.emit(f"if kw.get('{field_id.name}'):")
                         with cw.indent():
                             cw.emit(
-                                f"{field_id.name}_value ="
-                                f" kw.get('{field_id.name}')"
+                                f"{field_id.name}_value =" f" kw.get('{field_id.name}')"
                             )
                             cw.emit(f"if {field_id.name}_value.isdigit():")
                             with cw.indent():
@@ -796,8 +777,7 @@ class CodeGeneratorWriter(models.Model):
                         cw.emit(f"if kw.get('{field_id.name}'):")
                         with cw.indent():
                             cw.emit(
-                                f"{field_id.name}_value ="
-                                f" kw.get('{field_id.name}')"
+                                f"{field_id.name}_value =" f" kw.get('{field_id.name}')"
                             )
                             cw.emit(
                                 f"tpl_time_{field_id.name} ="
@@ -805,17 +785,13 @@ class CodeGeneratorWriter(models.Model):
                             )
                             cw.emit(f"if len(tpl_time_{field_id.name}) == 1:")
                             with cw.indent():
-                                cw.emit(
-                                    f"if tpl_time_{field_id.name}[0].isdigit():"
-                                )
+                                cw.emit(f"if tpl_time_{field_id.name}[0].isdigit():")
                                 with cw.indent():
                                     cw.emit(
                                         f"vals['{field_id.name}'] ="
                                         f" int(tpl_time_{field_id.name}[0])"
                                     )
-                            cw.emit(
-                                f"elif len(tpl_time_{field_id.name}) == 2:"
-                            )
+                            cw.emit(f"elif len(tpl_time_{field_id.name}) == 2:")
                             with cw.indent():
                                 cw.emit(
                                     f"if tpl_time_{field_id.name}[0].isdigit()"
@@ -833,8 +809,7 @@ class CodeGeneratorWriter(models.Model):
                         cw.emit(f"if kw.get('{field_id.name}'):")
                         with cw.indent():
                             cw.emit(
-                                f"{field_id.name}_value ="
-                                f" kw.get('{field_id.name}')"
+                                f"{field_id.name}_value =" f" kw.get('{field_id.name}')"
                             )
                             cw.emit(
                                 f"if {field_id.name}_value.replace('.',"

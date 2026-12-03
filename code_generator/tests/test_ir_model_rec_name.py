@@ -42,14 +42,8 @@ class TestIrModelRecName(CodeGeneratorCase):
         that has no such field: Odoo picks x_name."""
         record = self._custom_model("x_test_cg_fix_rec_name", "x_name")
         self.assertEqual(record.rec_name, "name")
-        self.assertEqual(
-            self.env["x_test_cg_fix_rec_name"]._rec_name, "x_name"
-        )
+        self.assertEqual(self.env["x_test_cg_fix_rec_name"]._rec_name, "x_name")
 
     def test_custom_model_rec_name_kept(self):
-        self._custom_model(
-            "x_test_cg_fix_rec_label", "x_label", rec_name="x_label"
-        )
-        self.assertEqual(
-            self.env["x_test_cg_fix_rec_label"]._rec_name, "x_label"
-        )
+        self._custom_model("x_test_cg_fix_rec_label", "x_label", rec_name="x_label")
+        self.assertEqual(self.env["x_test_cg_fix_rec_label"]._rec_name, "x_label")

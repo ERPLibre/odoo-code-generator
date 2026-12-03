@@ -64,9 +64,7 @@ class CodeGeneratorModule(models.Model):
     # Functionality
     enable_template_code_generator_demo = fields.Boolean(
         string="Functions code generator demo",
-        help=(
-            "Support help to use code generator with functionality variables."
-        ),
+        help=("Support help to use code generator with functionality variables."),
     )
 
     enable_template_wizard_view = fields.Boolean(
@@ -98,8 +96,7 @@ class CodeGeneratorModule(models.Model):
     enable_template_website_snippet_view = fields.Boolean(
         string="Template website snippet",
         help=(
-            "Add template website snippet, block drag and drop in "
-            "website builder."
+            "Add template website snippet, block drag and drop in " "website builder."
         ),
     )
 
@@ -110,16 +107,12 @@ class CodeGeneratorModule(models.Model):
 
     disable_fix_code_generator_sequence = fields.Boolean(
         string="Disable fix sequence",
-        help=(
-            "Don't force sequence of model in view, if True, always auto mode."
-        ),
+        help=("Don't force sequence of model in view, if True, always auto mode."),
     )
 
     ignore_fields = fields.Char(
         string="Ignored field",
-        help=(
-            "Ignore field when enable_sync_template, use ; to separate field."
-        ),
+        help=("Ignore field when enable_sync_template, use ; to separate field."),
     )
 
     template_module_path_generated_extension = fields.Char(

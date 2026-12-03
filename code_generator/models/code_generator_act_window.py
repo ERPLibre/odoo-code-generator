@@ -25,9 +25,7 @@ class CodeGeneratorActWindow(models.Model):
 
     is_wizard = fields.Boolean()
 
-    model_name = fields.Char(
-        help="The associate model, if empty, no association."
-    )
+    model_name = fields.Char(help="The associate model, if empty, no association.")
 
     target = fields.Selection(
         selection=[

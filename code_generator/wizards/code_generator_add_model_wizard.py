@@ -61,9 +61,7 @@ When blacklist, all selected fields will be ignored.""",
     @api.onchange("model_ids")
     def _onchange_model_ids(self):
         field_ids = [
-            field_id.id
-            for model_id in self.model_ids
-            for field_id in model_id.field_id
+            field_id.id for model_id in self.model_ids for field_id in model_id.field_id
         ]
         self.field_ids = [(6, 0, field_ids)]
 
@@ -85,9 +83,7 @@ When blacklist, all selected fields will be ignored.""",
                 module_name = model_id.modules
                 lst_module_name = []
                 if "," in module_name:
-                    lst_module_name = [
-                        a.strip() for a in module_name.split(",")
-                    ]
+                    lst_module_name = [a.strip() for a in module_name.split(",")]
                 else:
                     lst_module_name.append(module_name)
 
@@ -133,6 +129,4 @@ When blacklist, all selected fields will be ignored.""",
                             "nomenclature_whitelist": self.option_blacklist
                             == "whitelist",
                         }
-                        self.env["code.generator.ir.model.fields"].create(
-                            [value]
-                        )
+                        self.env["code.generator.ir.model.fields"].create([value])

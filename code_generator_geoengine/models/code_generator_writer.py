@@ -6,7 +6,9 @@ import os
 from code_writer import CodeWriter
 from lxml import etree as ET
 from lxml.builder import E
+
 from odoo import api, fields, models, modules, tools
+
 from odoo.addons.code_generator import code_generator_data
 
 BREAK_LINE = ["\n"]
@@ -60,9 +62,7 @@ class CodeGeneratorWriter(models.Model):
                 lst_field = [
                     E.field({"name": "raster_type"}, raster.raster_type),
                     E.field({"name": "name"}, raster.name),
-                    E.field(
-                        {"name": "overlay", "eval": str(int(raster.overlay))}
-                    ),
+                    E.field({"name": "overlay", "eval": str(int(raster.overlay))}),
                     E.field({"name": "view_id", "ref": str_view_id}),
                 ]
 

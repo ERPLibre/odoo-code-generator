@@ -68,14 +68,10 @@ class CodeGeneratorData:
             for root, dirs, files in os.walk(origin_path):
                 for file in files:
                     file_path = os.path.join(root, file)
-                    relative_path = os.path.join(
-                        root[len(origin_path) + 1 :], file
-                    )
+                    relative_path = os.path.join(root[len(origin_path) + 1 :], file)
                     _, ext = os.path.splitext(relative_path)
                     is_data_file = ext == ".xml"
-                    self.copy_file(
-                        file_path, relative_path, data_file=is_data_file
-                    )
+                    self.copy_file(file_path, relative_path, data_file=is_data_file)
 
     @staticmethod
     def os_make_dirs(path, exist_ok=True):
@@ -278,9 +274,7 @@ class CodeGeneratorData:
         :param directory_path:
         :return:
         """
-        absolute_path = os.path.join(
-            self._path, self._module_name, directory_path
-        )
+        absolute_path = os.path.join(self._path, self._module_name, directory_path)
         # self.check_mkdir_and_create(absolute_path, is_file=False)
         status = shutil.copytree(source_directory_path, absolute_path)
 
@@ -433,13 +427,9 @@ class CodeGeneratorData:
                 return
             if len(self._split_path_all(dir_name)) > 1:
                 # This is a odoo limitation, but we can support it if need it
-                _logger.warning(
-                    "You add python file more depth of 1 directory."
-                )
+                _logger.warning("You add python file more depth of 1 directory.")
                 return
-            python_module_name = os.path.splitext(os.path.basename(file_path))[
-                0
-            ]
+            python_module_name = os.path.splitext(os.path.basename(file_path))[0]
             self._dct_import_dir[dir_name].append(python_module_name)
 
     @staticmethod
@@ -457,9 +447,7 @@ class CodeGeneratorData:
             path_sync_code = os.path.join(directory, name)
             if os.path.isdir(path_sync_code):
                 shutil.rmtree(path_sync_code)
-            _logger.info(
-                f"Sync code from '{self._module_path}' to '{path_sync_code}'"
-            )
+            _logger.info(f"Sync code from '{self._module_path}' to '{path_sync_code}'")
             shutil.copytree(self._module_path, path_sync_code)
         except Exception as e:
             _logger.error(e)
@@ -489,14 +477,12 @@ class CodeGeneratorData:
 
             if cg_module.license == "AGPL-3":
                 cw.emit(
-                    "# License AGPL-3.0 or later"
-                    " (https://www.gnu.org/licenses/agpl)"
+                    "# License AGPL-3.0 or later" " (https://www.gnu.org/licenses/agpl)"
                 )
                 cw.emit()
             elif cg_module.license == "LGPL-3":
                 cw.emit(
-                    "# License LGPL-3.0 or later"
-                    " (https://www.gnu.org/licenses/lgpl)"
+                    "# License LGPL-3.0 or later" " (https://www.gnu.org/licenses/lgpl)"
                 )
                 cw.emit()
             else:
@@ -507,9 +493,7 @@ class CodeGeneratorData:
                     cw.emit(f"from . import {module}")
             elif lst_module:
                 cw.emit(f"from . import {', '.join(lst_module)}")
-            for extra_import in self._dct_extra_module_init_path.get(
-                component, []
-            ):
+            for extra_import in self._dct_extra_module_init_path.get(component, []):
                 cw.emit(extra_import)
             self.write_file_str(init_path, cw.render())
 
@@ -601,9 +585,7 @@ class CodeGeneratorData:
             etree.indent(root, space="    ")
             body = etree.tostring(root, encoding="unicode")
             with open(path_file, "w", encoding="utf-8") as file:
-                file.write(
-                    f'<?xml version="1.0" encoding="utf-8" ?>\n{body}\n'
-                )
+                file.write(f'<?xml version="1.0" encoding="utf-8" ?>\n{body}\n')
 
     def auto_format(self):
         kept = self._kept_xml_files()
@@ -659,14 +641,14 @@ class CodeGeneratorData:
                                 first_cut = line.rfind(", ", 0, first_cut) + 1
                                 first_part = line[:first_cut]
                                 last_part = line[first_cut:].lstrip()
-                                str_line = f"{first_part}\n{' ' * next_tab_space}{last_part}"
+                                str_line = (
+                                    f"{first_part}\n{' ' * next_tab_space}{last_part}"
+                                )
                                 lst_line_write.append(str_line[:-1])
                             else:
                                 lst_line_write.append(line[:-1])
                     if has_change:
-                        self.write_file_lst_content(
-                            relative_path, lst_line_write
-                        )
+                        self.write_file_lst_content(relative_path, lst_line_write)
 
             elif path_file.endswith(".js"):
                 if use_prettier:

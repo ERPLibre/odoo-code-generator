@@ -4,9 +4,10 @@
 import logging
 import re
 
+from psycopg2._psycopg import ProgrammingError
+
 from odoo import _, api, fields, models, tools
 from odoo.exceptions import MissingError, ValidationError
-from psycopg2._psycopg import ProgrammingError
 
 _logger = logging.getLogger(__name__)
 
@@ -89,9 +90,7 @@ def drop_constraint(cr, tablename, constraintname):
                     tablename, constraintname
                 )
             )
-            _logger.debug(
-                "Table %r: dropped constraint %r", tablename, constraintname
-            )
+            _logger.debug("Table %r: dropped constraint %r", tablename, constraintname)
             return True
     except ProgrammingError as proerror:
         return proerror.pgerror.count("does not exist") or False
@@ -130,9 +129,7 @@ class IrModelConstraint(models.Model):
         for imc in imcs:
             m_target = self.env[imc.model.model]
             t_constrain = (imc.name, imc.definition, imc.message)
-            if not sql_constraint(
-                m_target, m_target._sql_constraints + [t_constrain]
-            ):
+            if not sql_constraint(m_target, m_target._sql_constraints + [t_constrain]):
                 raise ValidationError(CONSCREATEUNABLE)
 
         return imcs

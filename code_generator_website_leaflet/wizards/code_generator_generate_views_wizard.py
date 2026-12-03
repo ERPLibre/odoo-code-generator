@@ -3,6 +3,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl)
 from lxml import etree as ET
 from lxml.builder import E
+
 from odoo import _, api, fields, models
 from odoo.models import MAGIC_COLUMNS
 
@@ -39,9 +40,7 @@ def _get_field_by_user(model):
 class CodeGeneratorGenerateViewsWizard(models.TransientModel):
     _inherit = "code.generator.generate.views.wizard"
 
-    selected_model_website_leaflet_ids = fields.Many2many(
-        comodel_name="ir.model"
-    )
+    selected_model_website_leaflet_ids = fields.Many2many(comodel_name="ir.model")
 
     enable_generate_website_leaflet = fields.Boolean(
         string="Enable website leaflet feature",
@@ -128,12 +127,9 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
         return result
 
     def button_generate_views(self):
-        status = super(
-            CodeGeneratorGenerateViewsWizard, self
-        ).button_generate_views()
+        status = super(CodeGeneratorGenerateViewsWizard, self).button_generate_views()
         if not status or (
-            not self.enable_generate_all
-            and not self.enable_generate_website_leaflet
+            not self.enable_generate_all and not self.enable_generate_website_leaflet
         ):
             self.code_generator_id.enable_generate_website_leaflet = False
             return status
@@ -150,10 +146,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
 
     def _add_dependencies(self):
         super(CodeGeneratorGenerateViewsWizard, self)._add_dependencies()
-        if (
-            not self.enable_generate_all
-            and not self.enable_generate_website_leaflet
-        ):
+        if not self.enable_generate_all and not self.enable_generate_website_leaflet:
             return
 
         for code_generator in self.code_generator_id:

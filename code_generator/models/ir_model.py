@@ -44,17 +44,11 @@ class IrModel(models.Model):
         help="Diagram label, data to show when draw a line.",
     )
 
-    diagram_arrow_object = fields.Char(
-        help="Diagram arrow model name for arrow."
-    )
+    diagram_arrow_object = fields.Char(help="Diagram arrow model name for arrow.")
 
-    diagram_arrow_src_field = fields.Char(
-        help="Diagram arrow field name for source."
-    )
+    diagram_arrow_src_field = fields.Char(help="Diagram arrow field name for source.")
 
-    diagram_label_string = fields.Char(
-        help="Sentence to show at top of diagram."
-    )
+    diagram_label_string = fields.Char(help="Sentence to show at top of diagram.")
 
     diagram_node_form_view_ref = fields.Char(
         help=(
@@ -70,13 +64,9 @@ class IrModel(models.Model):
         help="Diagram node field shape.",
     )
 
-    diagram_node_xpos_field = fields.Char(
-        help="Diagram node field name for xpos."
-    )
+    diagram_node_xpos_field = fields.Char(help="Diagram node field name for xpos.")
 
-    diagram_node_ypos_field = fields.Char(
-        help="Diagram node field name for ypos."
-    )
+    diagram_node_ypos_field = fields.Char(help="Diagram node field name for ypos.")
 
     enable_activity = fields.Boolean(
         help="Will add chatter and activity to this model in form view."
@@ -89,9 +79,7 @@ class IrModel(models.Model):
         )
     )
 
-    ignore_name_export_data = fields.Char(
-        help="List of ignore file_name separate by ;"
-    )
+    ignore_name_export_data = fields.Char(help="List of ignore file_name separate by ;")
 
     inherit_model_ids = fields.Many2many(
         comodel_name="code.generator.ir.model.dependency",
@@ -126,10 +114,7 @@ class IrModel(models.Model):
     menu_label = fields.Char(help="Force label menu to use this value.")
 
     menu_name_keep_application = fields.Boolean(
-        help=(
-            "When generate menu name, do we keep application name in item"
-            " name?"
-        )
+        help=("When generate menu name, do we keep application name in item" " name?")
     )
 
     menu_parent = fields.Char(
@@ -197,10 +182,7 @@ class IrModel(models.Model):
     )
 
     order = fields.Char(
-        help=(
-            "Change order to show the data from the model, like orderby in"
-            " SQL."
-        ),
+        help=("Change order to show the data from the model, like orderby in" " SQL."),
     )
 
     rec_name = fields.Char(
@@ -217,9 +199,7 @@ class IrModel(models.Model):
             name4filter = "xname"
             name4newfield = "x_name"
 
-        remain = self.field_id.filtered(
-            lambda field: field.name != name4filter
-        )
+        remain = self.field_id.filtered(lambda field: field.name != name4filter)
 
         return dict(
             value=dict(
@@ -382,10 +362,7 @@ class IrModel(models.Model):
 
                 custommodelclass._rec_name = model_data["rec_name"]
 
-            if (
-                "inherit_model_ids" in model_data
-                and model_data["inherit_model_ids"]
-            ):
+            if "inherit_model_ids" in model_data and model_data["inherit_model_ids"]:
                 lst_inherit = [
                     a.depend_id.model for a in model_data["inherit_model_ids"]
                 ]
@@ -399,7 +376,6 @@ class IrModel(models.Model):
                 "m2o_inherit_py_class" in model_data
                 and model_data["m2o_inherit_py_class"]
             ):
-
                 try:
                     py_class = self.env["code.generator.pyclass"].browse(
                         model_data["m2o_inherit_py_class"]

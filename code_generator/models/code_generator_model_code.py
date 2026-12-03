@@ -20,9 +20,7 @@ class CodeGeneratorModelCode(models.Model):
 return""",
     )
 
-    decorator = fields.Char(
-        help="Like @api.model. Use ; for multiple decorator."
-    )
+    decorator = fields.Char(help="Like @api.model. Use ; for multiple decorator.")
 
     is_templated = fields.Boolean(
         string="Templated",

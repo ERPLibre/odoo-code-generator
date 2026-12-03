@@ -4,6 +4,7 @@
 import logging
 
 import psycopg2
+
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
@@ -23,9 +24,7 @@ class CodeGeneratorDbType(models.Model):
 
     name = fields.Char(string="Db Type Name", help="Db Type", required=True)
 
-    _sql_constraints = [
-        ("unique_name", "unique (name)", "The Db Type must be unique.")
-    ]
+    _sql_constraints = [("unique_name", "unique (name)", "The Db Type must be unique.")]
 
 
 class CodeGeneratorDb(models.Model):
@@ -74,16 +73,11 @@ class CodeGeneratorDb(models.Model):
     ]
 
     def create(self, vals_list):
-
         failure, result = 0, None
         for value in vals_list:
-
             try:
-
                 sgdb = (
-                    self.env["code.generator.db.type"]
-                    .browse(value["m2o_dbtype"])
-                    .name
+                    self.env["code.generator.db.type"].browse(value["m2o_dbtype"]).name
                 )
                 cr = self.get_db_cr(
                     sgdb=sgdb,
@@ -110,15 +104,11 @@ class CodeGeneratorDb(models.Model):
                     dct_all_table = dict(
                         m2o_db=result.id,
                         name=table_name,
-                        table_type=(
-                            "view" if table_info[1] == "VIEW" else "table"
-                        ),
+                        table_type=("view" if table_info[1] == "VIEW" else "table"),
                         module_name=module_name,
                     )
 
-                    self.env["code.generator.db.table"].sudo().create(
-                        [dct_all_table]
-                    )
+                    self.env["code.generator.db.table"].sudo().create([dct_all_table])
 
             except Exception as e:
                 failure += 1
@@ -143,7 +133,6 @@ class CodeGeneratorDb(models.Model):
 
         conn, port = None, self.get_port(port)
         if sgdb == "PostgreSQL":
-
             try:
                 conn = psycopg2.connect(
                     database=database,
@@ -157,7 +146,6 @@ class CodeGeneratorDb(models.Model):
                 raise ValidationError(PSYCOPGUNINSTALLED)
 
         elif sgdb == "MySQL":
-
             try:
                 import pymysql
 
@@ -173,7 +161,6 @@ class CodeGeneratorDb(models.Model):
                 raise ValidationError(PYMYSQLUNINSTALLED)
 
         elif sgdb == "SQLServer":
-
             try:
                 import pymssql
 
@@ -233,10 +220,7 @@ class CodeGeneratorDb(models.Model):
         :return:
         """
 
-        query = (
-            " SELECT table_name, table_type FROM"
-            f" {'information_schema.tables'} "
-        )
+        query = " SELECT table_name, table_type FROM" f" {'information_schema.tables'} "
 
         if sgdb != "SQLServer":
             query += (

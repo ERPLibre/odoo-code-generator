@@ -4,6 +4,7 @@ import csv
 import io
 
 from lxml import etree
+
 from odoo.tests import tagged
 
 from .common import CodeGeneratorCase
@@ -25,9 +26,7 @@ class TestCodeGeneratorWriterSecurity(CodeGeneratorCase):
         self.generator = self._new_generator(MODULE)
         self.generator.add_update_model(
             MODEL,
-            dct_field={
-                "x_name": {"ttype": "char", "field_description": "Name"}
-            },
+            dct_field={"x_name": {"ttype": "char", "field_description": "Name"}},
         )
         self.model = self.env["ir.model"]._get(MODEL)
         self.group = self.env.ref("base.group_user")
@@ -140,15 +139,11 @@ class TestCodeGeneratorWriterSecurity(CodeGeneratorCase):
         )
         self._bind(rule, "rule_item_own")
         writer = self._generate(self.generator)
-        root = etree.fromstring(
-            self._read(writer, f"security/{MODULE}.xml").encode()
-        )
+        root = etree.fromstring(self._read(writer, f"security/{MODULE}.xml").encode())
         record = root.find(".//record[@model='ir.rule']")
         self.assertEqual(record.get("id"), "rule_item_own")
         self.assertEqual(record.find("field[@name='name']").text, name)
-        self.assertEqual(
-            record.find("field[@name='domain_force']").text, domain
-        )
+        self.assertEqual(record.find("field[@name='domain_force']").text, domain)
         self.assertEqual(
             record.find("field[@name='model_id']").get("ref"),
             "model_x_test_cg_fix_security_item",
@@ -158,9 +153,7 @@ class TestCodeGeneratorWriterSecurity(CodeGeneratorCase):
             record.find("field[@name='groups']").get("eval"),
             "[(6, 0, [ref('base.group_user')])]",
         )
-        self.assertEqual(
-            record.find("field[@name='perm_create']").get("eval"), "False"
-        )
+        self.assertEqual(record.find("field[@name='perm_create']").get("eval"), "False")
         self.assertIsNone(record.find("field[@name='perm_read']"))
 
     def test_rule_id_and_long_texts(self):
@@ -183,22 +176,14 @@ class TestCodeGeneratorWriterSecurity(CodeGeneratorCase):
         )
         self._bind(rule, 'rule_item_"quoted"')
         writer = self._generate(self.generator)
-        root = etree.fromstring(
-            self._read(writer, f"security/{MODULE}.xml").encode()
-        )
+        root = etree.fromstring(self._read(writer, f"security/{MODULE}.xml").encode())
         records = root.findall(".//record[@model='ir.rule']")
         self.assertEqual(len(records), 1)
         self.assertEqual(records[0].get("id"), 'rule_item_"quoted"')
         self.assertEqual(records[0].find("field[@name='name']").text, name)
-        self.assertEqual(
-            records[0].find("field[@name='domain_force']").text, domain
-        )
+        self.assertEqual(records[0].find("field[@name='domain_force']").text, domain)
 
     def test_groups_etree_quoted(self):
-        node = self.env["code.generator.writer"]._get_m2m_groups_etree(
-            self.group
-        )
+        node = self.env["code.generator.writer"]._get_m2m_groups_etree(self.group)
         self.assertEqual(node.get("name"), "groups_id")
-        self.assertEqual(
-            node.get("eval"), "[(6, 0, [ref('base.group_user')])]"
-        )
+        self.assertEqual(node.get("eval"), "[(6, 0, [ref('base.group_user')])]")

@@ -5,9 +5,11 @@ import logging
 
 import isort
 from code_writer import CodeWriter
+
 from odoo import api, fields, models
-from odoo.addons.code_generator import code_generator_data
 from odoo.models import MAGIC_COLUMNS
+
+from odoo.addons.code_generator import code_generator_data
 
 MAGIC_FIELDS_MODELS = MAGIC_COLUMNS + [
     "display_name",
@@ -18,9 +20,7 @@ MAGIC_FIELDS_MODELS = MAGIC_COLUMNS + [
 ]
 MAGIC_FIELDS = MAGIC_FIELDS_MODELS + ["name"]
 BREAK_LINE = ["\n"]
-FROM_ODOO_IMPORTS_SUPERUSER = [
-    "from odoo import _, api, models, fields, SUPERUSER_ID"
-]
+FROM_ODOO_IMPORTS_SUPERUSER = ["from odoo import _, api, models, fields, SUPERUSER_ID"]
 MODEL_SUPERUSER_HEAD = FROM_ODOO_IMPORTS_SUPERUSER + BREAK_LINE
 
 
@@ -98,9 +98,7 @@ class CodeGeneratorWriter(models.Model):
                         cw.emit(f'"t_name": "{view_item_id.t_name}",')
 
                     if view_item_id.t_attf_class:
-                        cw.emit(
-                            f'"t_attf_class": "{view_item_id.t_attf_class}",'
-                        )
+                        cw.emit(f'"t_attf_class": "{view_item_id.t_attf_class}",')
 
                     if view_item_id.t_if:
                         cw.emit(f'"t_if": "{view_item_id.t_if}",')
@@ -139,15 +137,11 @@ class CodeGeneratorWriter(models.Model):
                         cw.emit(f'"groups": "{view_item_id.groups}",')
 
                     if view_item_id.options:
-                        options_formatted = view_item_id.options.replace(
-                            "'", "\\'"
-                        )
+                        options_formatted = view_item_id.options.replace("'", "\\'")
                         cw.emit(f"\"options\": '{options_formatted}',")
 
                     if view_item_id.filter_domain:
-                        cw.emit(
-                            f'"filter_domain": "{view_item_id.filter_domain}",'
-                        )
+                        cw.emit(f'"filter_domain": "{view_item_id.filter_domain}",')
 
                     if view_item_id.nolabel:
                         cw.emit(f'"nolabel": "{view_item_id.nolabel}",')
@@ -162,30 +156,21 @@ class CodeGeneratorWriter(models.Model):
                         cw.emit(f'"help": "{view_item_id.help}",')
 
                     if view_item_id.item_type == "button":
-                        cw.emit(
-                            f'"action_name": "{view_item_id.action_name}",'
-                        )
+                        cw.emit(f'"action_name": "{view_item_id.action_name}",')
                         if view_item_id.button_type:
-                            cw.emit(
-                                f'"button_type": "{view_item_id.button_type}",'
-                            )
+                            cw.emit(f'"button_type": "{view_item_id.button_type}",')
                         if view_item_id.binding_type:
                             cw.emit(
-                                '"binding_type":'
-                                f' "{view_item_id.binding_type}",'
+                                '"binding_type":' f' "{view_item_id.binding_type}",'
                             )
                         if view_item_id.icon:
                             cw.emit(f'"icon": "{view_item_id.icon}",')
                     # elif view_item_id.item_type == "li":
 
                     elif view_item_id.item_type == "field":
-                        cw.emit(
-                            f'"action_name": "{view_item_id.action_name}",'
-                        )
+                        cw.emit(f'"action_name": "{view_item_id.action_name}",')
                         if view_item_id.placeholder:
-                            cw.emit(
-                                f'"placeholder": "{view_item_id.placeholder}",'
-                            )
+                            cw.emit(f'"placeholder": "{view_item_id.placeholder}",')
                         if view_item_id.password:
                             cw.emit(f'"password": {view_item_id.password},')
                     elif view_item_id.item_type == "#text":
@@ -195,9 +180,7 @@ class CodeGeneratorWriter(models.Model):
                     #         cw.emit(f'"attrs": "{view_item_id.attrs}",')
                     elif view_item_id.item_type == "xpath":
                         if not view_item_id.expr or not view_item_id.position:
-                            _logger.error(
-                                f"Need expr and position of xpath {1}"
-                            )
+                            _logger.error(f"Need expr and position of xpath {1}")
                         else:
                             cw.emit(f'"expr": "{view_item_id.expr}",')
                             cw.emit(f'"position": "{view_item_id.position}",')
@@ -251,8 +234,7 @@ class CodeGeneratorWriter(models.Model):
         for section in lst_section:
             cw.emit(f"# {section.upper()}")
             view_item_ids = view_id.view_item_ids.filtered(
-                lambda field: field.section_type == section
-                and not field.parent_id
+                lambda field: field.section_type == section and not field.parent_id
             )
 
             self._write_sync_view_component(view_item_ids, cw, view_id)
@@ -329,9 +311,7 @@ class CodeGeneratorWriter(models.Model):
                         ("model", "=", "ir.actions.server"),
                     ]
                 )
-                var_model_id = (
-                    f"model_{act_server.model_name.replace('.', '_')}"
-                )
+                var_model_id = f"model_{act_server.model_name.replace('.', '_')}"
                 cw.emit(
                     "act_server_id ="
                     ' env["ir.actions.server"].search([("name", "=",'
@@ -341,9 +321,7 @@ class CodeGeneratorWriter(models.Model):
                 cw.emit(f"if not act_server_id:")
                 with cw.indent():
                     with cw.block(
-                        before=(
-                            f'act_server_id = env["ir.actions.server"].create'
-                        ),
+                        before=(f'act_server_id = env["ir.actions.server"].create'),
                         delim=("(", ")"),
                     ):
                         with cw.block(delim=("[{", "}]")):
@@ -359,9 +337,7 @@ class CodeGeneratorWriter(models.Model):
                             else:
                                 cw.emit(f'"code": "{act_server.code}",')
                             if act_server.comment:
-                                comment = act_server.comment.replace(
-                                    '"', '\\"'
-                                )
+                                comment = act_server.comment.replace('"', '\\"')
                                 cw.emit(f'"comment": "{comment}",')
                     cw.emit()
                     if var_act_server_id:
@@ -386,20 +362,14 @@ class CodeGeneratorWriter(models.Model):
             cw.emit("pass")
         cw.emit()
 
-    def _write_sync_template_views(
-        self, cw, view_item, lst_menu_id_create, is_first
-    ):
+    def _write_sync_template_views(self, cw, view_item, lst_menu_id_create, is_first):
         if not view_item.code_generator_id:
             return
-        code_generator_views_id = (
-            view_item.code_generator_id.code_generator_views_id
-        )
+        code_generator_views_id = view_item.code_generator_id.code_generator_views_id
         tlp_order_section_form = ("header", "title", "body")
         tlp_order_section_other = ("body",)
         lst_tag_support = list(
-            dict(
-                self.env["code.generator.view"]._fields["view_type"].selection
-            ).keys()
+            dict(self.env["code.generator.view"]._fields["view_type"].selection).keys()
         )
         if is_first:
             cw.emit("lst_view_id = []")
@@ -438,27 +408,16 @@ class CodeGeneratorWriter(models.Model):
                         delim=("(", ")"),
                     ):
                         with cw.block(delim=("[{", "}]")):
-                            cw.emit(
-                                '"code_generator_id": code_generator_id.id,'
-                            )
+                            cw.emit('"code_generator_id": code_generator_id.id,')
                             cw.emit(f'"name": "{act_win_id.name}",')
                             cw.emit(f'"id_name": "{act_win_id.id_name}",')
                             if act_win_id.model_name:
-                                cw.emit(
-                                    f'"model_name": "{act_win_id.model_name}",'
-                                )
+                                cw.emit(f'"model_name": "{act_win_id.model_name}",')
                             if act_win_id.view_type:
-                                cw.emit(
-                                    f'"view_type": "{act_win_id.view_type}",'
-                                )
+                                cw.emit(f'"view_type": "{act_win_id.view_type}",')
                             if act_win_id.view_mode:
-                                cw.emit(
-                                    f'"view_mode": "{act_win_id.view_mode}",'
-                                )
-                            if (
-                                act_win_id.target
-                                and act_win_id.target != "current"
-                            ):
+                                cw.emit(f'"view_mode": "{act_win_id.view_mode}",')
+                            if act_win_id.target and act_win_id.target != "current":
                                 cw.emit(f'"target": "{act_win_id.target}",')
                     cw.emit()
         cw.emit()
@@ -466,9 +425,7 @@ class CodeGeneratorWriter(models.Model):
             cw.emit("# menu view")
             cw.emit("if True:")
             with cw.indent():
-                for (
-                    menu_id
-                ) in view_item.code_generator_id.code_generator_menus_id:
+                for menu_id in view_item.code_generator_id.code_generator_menus_id:
                     if menu_id.id not in lst_menu_id_create:
                         lst_menu_id_create.append(menu_id.id)
                     else:
@@ -487,9 +444,7 @@ class CodeGeneratorWriter(models.Model):
                         delim=("(", ")"),
                     ):
                         with cw.block(delim=("[{", "}]")):
-                            cw.emit(
-                                '"code_generator_id": code_generator_id.id,'
-                            )
+                            cw.emit('"code_generator_id": code_generator_id.id,')
                             if menu_id.name:
                                 cw.emit(f'"name": "{menu_id.name}",')
                             if menu_id.web_icon:
@@ -498,8 +453,7 @@ class CodeGeneratorWriter(models.Model):
                             cw.emit(f'"sequence": {menu_id.sequence},')
                             if menu_id.parent_id_name:
                                 cw.emit(
-                                    '"parent_id_name":'
-                                    f' "{menu_id.parent_id_name}",'
+                                    '"parent_id_name":' f' "{menu_id.parent_id_name}",'
                                 )
                             if menu_id.m2o_act_window:
                                 cw.emit(
@@ -534,9 +488,7 @@ class CodeGeneratorWriter(models.Model):
         super(CodeGeneratorWriter, self).write_extra_uninstall_hook(module, cw)
 
     def write_extra_extra_function_hook(self, module, cw):
-        super(CodeGeneratorWriter, self).write_extra_extra_function_hook(
-            module, cw
-        )
+        super(CodeGeneratorWriter, self).write_extra_extra_function_hook(module, cw)
 
     def _set_hook_file(self, module):
         """
@@ -615,15 +567,10 @@ class CodeGeneratorWriter(models.Model):
                         cw.emit("event_config.execute()")
                     if post_init_hook_feature_code_generator:
                         cw.emit("# The path of the actual file")
-                        path_cg_module = (
-                            module.template_module_path_generated_extension
-                        )
+                        path_cg_module = module.template_module_path_generated_extension
                         if path_cg_module and path_cg_module != ".":
                             if path_cg_module[0] == "/":
-                                cw.emit(
-                                    "path_module_generate ="
-                                    f" '{path_cg_module}'"
-                                )
+                                cw.emit("path_module_generate =" f" '{path_cg_module}'")
                             elif path_cg_module[0] in ("'", '"'):
                                 cw.emit(
                                     "path_module_generate ="
@@ -631,10 +578,7 @@ class CodeGeneratorWriter(models.Model):
                                     f" '..', {path_cg_module}))"
                                 )
                             else:
-                                cw.emit(
-                                    "path_module_generate ="
-                                    f" '{path_cg_module}'"
-                                )
+                                cw.emit("path_module_generate =" f" '{path_cg_module}'")
                         else:
                             cw.emit(
                                 "# path_module_generate ="
@@ -642,10 +586,7 @@ class CodeGeneratorWriter(models.Model):
                                 " '..'))"
                             )
                         cw.emit()
-                        cw.emit(
-                            'short_name = MODULE_NAME.replace("_", "'
-                            ' ").title()'
-                        )
+                        cw.emit('short_name = MODULE_NAME.replace("_", "' ' ").title()')
                         cw.emit()
                         cw.emit("# Add code generator")
                         if (
@@ -667,18 +608,12 @@ class CodeGeneratorWriter(models.Model):
                                 if title == mod_id.shortdesc:
                                     cw.emit('"shortdesc": short_name,')
                                 else:
-                                    cw.emit(
-                                        f'"shortdesc": "{mod_id.shortdesc}",'
-                                    )
+                                    cw.emit(f'"shortdesc": "{mod_id.shortdesc}",')
                                 # Force update name with MODULE_NAME from hook
                                 cw.emit(f'"name": MODULE_NAME,')
                                 if mod_id.header_manifest:
-                                    header_manifest = (
-                                        mod_id.header_manifest.strip()
-                                    )
-                                    lst_header_manifest = (
-                                        header_manifest.split("\n")
-                                    )
+                                    header_manifest = mod_id.header_manifest.strip()
+                                    lst_header_manifest = header_manifest.split("\n")
                                     if len(lst_header_manifest) == 1:
                                         cw.emit(
                                             "'header_manifest':"
@@ -705,15 +640,11 @@ class CodeGeneratorWriter(models.Model):
                                             for hm in lst_author[:-1]:
                                                 s_hm = hm.strip()
                                                 cw.emit(f"'{s_hm}, '")
-                                        cw.emit(
-                                            f"'{lst_author[-1].strip()}'),"
-                                        )
+                                        cw.emit(f"'{lst_author[-1].strip()}'),")
                                 else:
                                     cw.emit('"author": "",')
                                 cw.emit(f'"website": "{mod_id.website}",')
-                                cw.emit(
-                                    f'"application": {mod_id.application},'
-                                )
+                                cw.emit(f'"application": {mod_id.application},')
                             else:
                                 # TODO need better support here, can we use existing object?
                                 # TODO need to support variable into class
@@ -732,13 +663,9 @@ class CodeGeneratorWriter(models.Model):
                                 and module.template_module_path_generated_extension
                                 != "."
                             ):
-                                cw.emit(
-                                    '"path_sync_code": path_module_generate,'
-                                )
+                                cw.emit('"path_sync_code": path_module_generate,')
                             else:
-                                cw.emit(
-                                    '# "path_sync_code": path_module_generate,'
-                                )
+                                cw.emit('# "path_sync_code": path_module_generate,')
                             if (
                                 module.template_module_id
                                 and module.template_module_id.icon_image
@@ -752,8 +679,7 @@ class CodeGeneratorWriter(models.Model):
                         cw.emit("}")
                         cw.emit()
                         cw.emit(
-                            "# TODO HUMAN: enable your functionality to"
-                            " generate"
+                            "# TODO HUMAN: enable your functionality to" " generate"
                         )
                         enable_template_code_generator_demo = (
                             module.enable_template_code_generator_demo
@@ -766,13 +692,8 @@ class CodeGeneratorWriter(models.Model):
                                 f" = {enable_template_code_generator_demo}"
                             )
                             cw.emit('value["template_model_name"] = ""')
-                            cw.emit(
-                                'value["template_inherit_model_name"] = ""'
-                            )
-                            if (
-                                module.template_module_path_generated_extension
-                                != "."
-                            ):
+                            cw.emit('value["template_inherit_model_name"] = ""')
+                            if module.template_module_path_generated_extension != ".":
                                 cw.emit(
                                     'value["template_module_path_generated_extension"]'
                                     f' = "{module.template_module_path_generated_extension}"'
@@ -782,12 +703,9 @@ class CodeGeneratorWriter(models.Model):
                                     '# value["template_module_path_generated_extension"]'
                                     ' = "."'
                                 )
+                            cw.emit('value["enable_template_wizard_view"] = False')
                             cw.emit(
-                                'value["enable_template_wizard_view"] = False'
-                            )
-                            cw.emit(
-                                'value["force_generic_template_wizard_view"]'
-                                " = False"
+                                'value["force_generic_template_wizard_view"]' " = False"
                             )
                             cw.emit('value["disable_generate_access"] = False')
                             cw.emit(
@@ -824,8 +742,7 @@ class CodeGeneratorWriter(models.Model):
                             )
                             with cw.indent():
                                 cw.emit(
-                                    'if "code_generator_template" in'
-                                    " MODULE_NAME:"
+                                    'if "code_generator_template" in' " MODULE_NAME:"
                                 )
                                 with cw.indent():
                                     cw.emit(
@@ -850,8 +767,7 @@ class CodeGeneratorWriter(models.Model):
                                         ' MODULE_NAME[len("code_generator_"):]'
                                     )
                                 cw.emit(
-                                    'value["template_module_name"] ='
-                                    " new_module_name"
+                                    'value["template_module_name"] =' " new_module_name"
                                 )
                             cw.emit(
                                 'value["hook_constant_code"] ='
@@ -885,17 +801,14 @@ class CodeGeneratorWriter(models.Model):
                             # TODO this hack of code_generator_demo need to be put in boolean variable
                             # module.dependencies_id.ids == module.dependencies_template_id.ids means uc0 generate uca
                             lst_module_depend = [
-                                a.depend_id.name
-                                for a in module.dependencies_id
+                                a.depend_id.name for a in module.dependencies_id
                             ]
 
                         if lst_module_depend:
                             cw.emit("# Add dependencies")
                             lst_module_depend = sorted(lst_module_depend)
                             if len(lst_module_depend) > 1:
-                                cw.emit(
-                                    f"lst_depend_module = {lst_module_depend}"
-                                )
+                                cw.emit(f"lst_depend_module = {lst_module_depend}")
                                 cw.emit(
                                     f"code_generator_id.add_module_dependency(lst_depend_module)"
                                 )
@@ -919,12 +832,8 @@ class CodeGeneratorWriter(models.Model):
                                     continue
                                 cw.emit("value = {")
                                 with cw.indent():
-                                    cw.emit(
-                                        f'"module_id": code_generator_id.id,'
-                                    )
-                                    cw.emit(
-                                        f'"depend": "{ext_depend.depend}",'
-                                    )
+                                    cw.emit(f'"module_id": code_generator_id.id,')
+                                    cw.emit(f'"depend": "{ext_depend.depend}",')
                                     cw.emit(
                                         '"application_type":'
                                         f' "{ext_depend.application_type}",'
@@ -941,14 +850,11 @@ class CodeGeneratorWriter(models.Model):
                             module.template_model_name
                             or module.template_inherit_model_name
                         ):
-
                             lst_model = [
                                 a.strip()
                                 for a in f"{module.template_model_name};{module.template_inherit_model_name}".strip(
                                     ";"
-                                ).split(
-                                    ";"
-                                )
+                                ).split(";")
                                 if a.strip()
                             ]
 
@@ -971,10 +877,8 @@ class CodeGeneratorWriter(models.Model):
                             dct_model_one2many = {}
                             for i, model_id in enumerate(lst_model_id):
                                 if module.enable_sync_template:
-                                    view_file_sync = (
-                                        cg_data.view_file_sync.get(
-                                            model_id.model
-                                        )
+                                    view_file_sync = cg_data.view_file_sync.get(
+                                        model_id.model
                                     )
                                     if view_file_sync:
                                         lst_view_item_code_generator.append(
@@ -989,9 +893,7 @@ class CodeGeneratorWriter(models.Model):
                                 else:
                                     application_name = model_id.model
                                 model_name = model_id.model.replace(".", "_")
-                                title_model_model = model_name.replace(
-                                    "_", " "
-                                ).title()
+                                title_model_model = model_name.replace("_", " ").title()
 
                                 if (
                                     module.enable_template_website_snippet_view
@@ -1012,16 +914,9 @@ class CodeGeneratorWriter(models.Model):
                                             "'template_generate_website_snippet_controller_feature':"
                                             f" '{module.template_generate_website_snippet_controller_feature}',"
                                         )
-                                        if (
-                                            module.template_generate_website_enable_javascript
-                                        ):
-                                            cw.emit(
-                                                "'enable_javascript': True,"
-                                            )
-                                        cw.emit(
-                                            "'model_name':"
-                                            f" '{model_id.model}',"
-                                        )
+                                        if module.template_generate_website_enable_javascript:
+                                            cw.emit("'enable_javascript': True,")
+                                        cw.emit("'model_name':" f" '{model_id.model}',")
                                         cw.emit(
                                             "'snippet_type':"
                                             f" '{module.template_generate_website_snippet_type}',"
@@ -1052,10 +947,7 @@ class CodeGeneratorWriter(models.Model):
                                         module,
                                         dct_field_data,
                                     )
-                                if (
-                                    i >= len(lst_model_id) - 1
-                                    and dct_model_one2many
-                                ):
+                                if i >= len(lst_model_id) - 1 and dct_model_one2many:
                                     cw.emit()
                                     cw.emit(
                                         "# Added one2many field,"
@@ -1066,9 +958,7 @@ class CodeGeneratorWriter(models.Model):
                                         model_name,
                                         dct_field,
                                     ) in dct_model_one2many.items():
-                                        cw.emit(
-                                            f'model_model = "{model_name}"'
-                                        )
+                                        cw.emit(f'model_model = "{model_name}"')
                                         with cw.block(
                                             before=f"dct_field =",
                                             delim=("{", "}"),
@@ -1103,12 +993,9 @@ class CodeGeneratorWriter(models.Model):
                                 # Nomenclator, export data
                                 data_export_ids = None
                                 if (
-                                    (
-                                        model_id.nomenclator
-                                        or module.template_auto_export_data
-                                    )
-                                    and not module.template_ignore_export_data
-                                ):
+                                    model_id.nomenclator
+                                    or module.template_auto_export_data
+                                ) and not module.template_ignore_export_data:
                                     lst_model_exclude = [
                                         a.strip()
                                         for a in module.template_auto_export_data_exclude_model.split(
@@ -1117,8 +1004,7 @@ class CodeGeneratorWriter(models.Model):
                                     ]
                                     if not lst_model_exclude or (
                                         lst_model_exclude
-                                        and model_id.model
-                                        not in lst_model_exclude
+                                        and model_id.model not in lst_model_exclude
                                     ):
                                         data_export_ids = self.env[
                                             model_id.model
@@ -1144,35 +1030,21 @@ class CodeGeneratorWriter(models.Model):
                                                 )
                                                 if (
                                                     type(info_default) is tuple
-                                                    and info_default[0]
-                                                    == "noquote"
+                                                    and info_default[0] == "noquote"
                                                 ):
-                                                    info_default = (
-                                                        info_default[1]
-                                                    )
-                                                if (
-                                                    dct_info.get("ttype")
-                                                    == "boolean"
-                                                ):
+                                                    info_default = info_default[1]
+                                                if dct_info.get("ttype") == "boolean":
                                                     if info_default is None:
                                                         info_default = False
-                                                elif (
-                                                    dct_info.get("ttype")
-                                                    == "integer"
-                                                ):
+                                                elif dct_info.get("ttype") == "integer":
                                                     if info_default is None:
                                                         info_default = 0
-                                                elif (
-                                                    dct_info.get("ttype")
-                                                    == "float"
-                                                ):
+                                                elif dct_info.get("ttype") == "float":
                                                     if info_default is None:
                                                         info_default = 0.0
                                                 if (
                                                     value == info_default
-                                                    and dct_info.get(
-                                                        "required", False
-                                                    )
+                                                    and dct_info.get("required", False)
                                                     is False
                                                 ):
                                                     # Ignore default value
@@ -1184,8 +1056,7 @@ class CodeGeneratorWriter(models.Model):
                                                     "float",
                                                 ]:
                                                     cw.emit(
-                                                        f'"{field_name}":'
-                                                        f" {value},"
+                                                        f'"{field_name}":' f" {value},"
                                                     )
                                                 elif dct_info.get("ttype") in [
                                                     "char",
@@ -1271,9 +1142,7 @@ class CodeGeneratorWriter(models.Model):
                                 # Generate code
                                 self.write_code(cw, model_id, module)
 
-                                act_server_ids = self.env[
-                                    "ir.actions.server"
-                                ].search(
+                                act_server_ids = self.env["ir.actions.server"].search(
                                     [
                                         (
                                             "model_name",
@@ -1295,9 +1164,7 @@ class CodeGeneratorWriter(models.Model):
                                     )
 
                                 # Support constraint
-                                constraint_ids = self.env[
-                                    "ir.model.constraint"
-                                ].search(
+                                constraint_ids = self.env["ir.model.constraint"].search(
                                     [
                                         (
                                             "module",
@@ -1308,9 +1175,7 @@ class CodeGeneratorWriter(models.Model):
                                     ]
                                 )
                                 if constraint_ids:
-                                    self.write_constraint(
-                                        cw, constraint_ids, model_id
-                                    )
+                                    self.write_constraint(cw, constraint_ids, model_id)
                             if lst_new_model:
                                 for model_name in lst_new_model:
                                     title_model_model = (
@@ -1319,9 +1184,7 @@ class CodeGeneratorWriter(models.Model):
                                         .title()
                                     )
                                     cw.emit()
-                                    cw.emit(
-                                        f"# Add/Update {title_model_model}"
-                                    )
+                                    cw.emit(f"# Add/Update {title_model_model}")
                                     cw.emit(f'model_model = "{model_name}"')
                                     cw.emit(
                                         f"code_generator_id.add_update_model(model_model)"
@@ -1352,15 +1215,10 @@ class CodeGeneratorWriter(models.Model):
                             no_view = -1
                             if custom_view:
                                 for view_item in lst_view_item_code_generator:
-                                    if (
-                                        not view_item
-                                        or not view_item.code_generator_id
-                                    ):
+                                    if not view_item or not view_item.code_generator_id:
                                         continue
                                     no_view += 1
-                                    if (
-                                        view_item.code_generator_id.code_generator_menus_id
-                                    ):
+                                    if view_item.code_generator_id.code_generator_menus_id:
                                         has_menu = True
                                     view_id = self._write_sync_template_views(
                                         cw,
@@ -1395,9 +1253,7 @@ class CodeGeneratorWriter(models.Model):
                                 model_name = model_id.model.replace(".", "_")
                                 variable_model_model = f"model_{model_name}"
                                 # TODO why force_generic_template_wizard_view force no access?
-                                access_ids = self.env[
-                                    "ir.model.access"
-                                ].search(
+                                access_ids = self.env["ir.model.access"].search(
                                     [
                                         (
                                             "model_id",
@@ -1415,9 +1271,7 @@ class CodeGeneratorWriter(models.Model):
                         cw.emit("# Generate module")
                         cw.emit("value = {")
                         with cw.indent():
-                            cw.emit(
-                                '"code_generator_ids": code_generator_id.ids'
-                            )
+                            cw.emit('"code_generator_ids": code_generator_id.ids')
                         cw.emit("}")
                         cw.emit('env["code.generator.writer"].create([value])')
                     if uninstall_hook_feature_code_generator:
@@ -1482,9 +1336,7 @@ class CodeGeneratorWriter(models.Model):
         dct_field_data,
     ):
         # TODO wrong place for this code, add it in inherit_model_ids when evaluate code
-        field_id_track = model_id.field_id.filtered(
-            lambda f: (f.tracking or 0) > 0
-        )
+        field_id_track = model_id.field_id.filtered(lambda f: (f.tracking or 0) > 0)
 
         # Prepare model inherit data
         lst_dependency = [a.name for a in model_id.inherit_model_ids]
@@ -1501,10 +1353,7 @@ class CodeGeneratorWriter(models.Model):
             # and model_id.description != model_id.name
         ):
             dct_model_data["description"] = model_id.description
-        if (
-            module.template_auto_export_data
-            and not module.template_ignore_export_data
-        ):
+        if module.template_auto_export_data and not module.template_ignore_export_data:
             dct_model_data["nomenclator"] = True
         if model_id.order:
             dct_model_data["order"] = model_id.order
@@ -1522,15 +1371,9 @@ class CodeGeneratorWriter(models.Model):
             and model_id.diagram_arrow_src_field
             and model_id.diagram_arrow_dst_field
         ):
-            dct_model_data["diagram_node_object"] = (
-                model_id.diagram_node_object
-            )
-            dct_model_data["diagram_node_xpos_field"] = (
-                model_id.diagram_node_xpos_field
-            )
-            dct_model_data["diagram_node_ypos_field"] = (
-                model_id.diagram_node_ypos_field
-            )
+            dct_model_data["diagram_node_object"] = model_id.diagram_node_object
+            dct_model_data["diagram_node_xpos_field"] = model_id.diagram_node_xpos_field
+            dct_model_data["diagram_node_ypos_field"] = model_id.diagram_node_ypos_field
             if model_id.diagram_node_shape_field:
                 dct_model_data["diagram_node_shape_field"] = (
                     model_id.diagram_node_shape_field
@@ -1540,28 +1383,18 @@ class CodeGeneratorWriter(models.Model):
                 dct_model_data["diagram_node_form_view_ref"] = (
                     model_id.diagram_node_form_view_ref
                 )
-            dct_model_data["diagram_arrow_object"] = (
-                model_id.diagram_arrow_object
-            )
-            dct_model_data["diagram_arrow_src_field"] = (
-                model_id.diagram_arrow_src_field
-            )
-            dct_model_data["diagram_arrow_dst_field"] = (
-                model_id.diagram_arrow_dst_field
-            )
+            dct_model_data["diagram_arrow_object"] = model_id.diagram_arrow_object
+            dct_model_data["diagram_arrow_src_field"] = model_id.diagram_arrow_src_field
+            dct_model_data["diagram_arrow_dst_field"] = model_id.diagram_arrow_dst_field
             if model_id.diagram_arrow_label:
-                dct_model_data["diagram_arrow_label"] = (
-                    model_id.diagram_arrow_label
-                )
+                dct_model_data["diagram_arrow_label"] = model_id.diagram_arrow_label
             if model_id.diagram_arrow_form_view_ref:
                 # TODO validate it exist and add variable to link name if changed
                 dct_model_data["diagram_arrow_form_view_ref"] = (
                     model_id.diagram_arrow_form_view_ref
                 )
             if model_id.diagram_label_string:
-                dct_model_data["diagram_label_string"] = (
-                    model_id.diagram_label_string
-                )
+                dct_model_data["diagram_label_string"] = model_id.diagram_label_string
 
         cw.emit(f'model_model = "{model_id.model}"')
         model_name = model_id.model.replace(".", "_")
@@ -1592,9 +1425,7 @@ class CodeGeneratorWriter(models.Model):
             # TODO check if contain view to create a variable
             var_model_name = f"model_{model_name}"
             with cw.block(
-                before=(
-                    f"{var_model_name} = code_generator_id.add_update_model"
-                ),
+                before=(f"{var_model_name} = code_generator_id.add_update_model"),
                 delim=("(", ")"),
             ):
                 cw.emit("model_model,")
@@ -1676,9 +1507,7 @@ class CodeGeneratorWriter(models.Model):
         dct_var_id_view = {}
         for field_id in f2exports:
             extra_info = (
-                self.env[model_id.model]
-                .fields_get(field_id.name)
-                .get(field_id.name)
+                self.env[model_id.model].fields_get(field_id.name).get(field_id.name)
             )
             dct_field_value = {}
             dct_field = {}
@@ -1702,16 +1531,12 @@ class CodeGeneratorWriter(models.Model):
             if field_id.comment_before:
                 dct_field_value["comment_before"] = field_id.comment_before
             elif ast_attr and ast_attr.get("comment_before"):
-                dct_field_value["comment_before"] = ast_attr.get(
-                    "comment_before"
-                )
+                dct_field_value["comment_before"] = ast_attr.get("comment_before")
 
             if field_id.comment_after:
                 dct_field_value["comment_after"] = field_id.comment_after
             elif ast_attr and ast_attr.get("comment_after"):
-                dct_field_value["comment_after"] = ast_attr.get(
-                    "comment_after"
-                )
+                dct_field_value["comment_after"] = ast_attr.get("comment_after")
 
             if field_id.required:
                 dct_field_value["required"] = field_id.required
@@ -1768,27 +1593,19 @@ class CodeGeneratorWriter(models.Model):
                         dct_field_value["default"] = default_value
 
                 if "force_widget" in ast_attr.keys():
-                    dct_field_value["force_widget"] = ast_attr.get(
-                        "force_widget"
-                    )
+                    dct_field_value["force_widget"] = ast_attr.get("force_widget")
 
                 if "context" in ast_attr.keys():
-                    dct_field_value["field_context"] = str(
-                        ast_attr.get("context")
-                    )
+                    dct_field_value["field_context"] = str(ast_attr.get("context"))
 
                 if "readonly" in ast_attr.keys():
-                    dct_field_value["readonly"] = bool(
-                        ast_attr.get("readonly")
-                    )
+                    dct_field_value["readonly"] = bool(ast_attr.get("readonly"))
 
                 if "index" in ast_attr.keys():
                     dct_field_value["index"] = int(ast_attr.get("index"))
 
                 if "ondelete" in ast_attr.keys():
-                    dct_field_value["on_delete"] = str(
-                        ast_attr.get("ondelete")
-                    )
+                    dct_field_value["on_delete"] = str(ast_attr.get("ondelete"))
 
                 compute = ast_attr.get("compute") if ast_attr else None
                 if compute:
@@ -1827,9 +1644,7 @@ class CodeGeneratorWriter(models.Model):
                     .fields_get(field_id.name)
                     .get(field_id.name)
                 )
-                dct_field_value["selection"] = str(
-                    field_selection.get("selection")
-                )
+                dct_field_value["selection"] = str(field_selection.get("selection"))
 
             # Separate queue to thread the information, one2many will be at the end
             if field_id.ttype == "one2many":
@@ -1844,8 +1659,7 @@ class CodeGeneratorWriter(models.Model):
     ):
         cw.emit("# Action generate view")
         cw.emit(
-            "wizard_view ="
-            " env['code.generator.generate.views.wizard'].create([{"
+            "wizard_view =" " env['code.generator.generate.views.wizard'].create([{"
         )
         with cw.indent():
             cw.emit("'code_generator_id': code_generator_id.id,")
@@ -1896,8 +1710,7 @@ class CodeGeneratorWriter(models.Model):
                 dct_code_id[code_id.code] = code_id
         if (
             len(dct_code_id) == 1
-            and list(dct_code_id.keys())[0]
-            == "from odoo import _, api, models, fields"
+            and list(dct_code_id.keys())[0] == "from odoo import _, api, models, fields"
         ):
             # No need to write with these default value
             dct_code_id = {}
@@ -1962,9 +1775,7 @@ class CodeGeneratorWriter(models.Model):
                         model_name = model_id.model.replace(".", "_")
                         var_model_name = f"model_{model_name}"
                         cw.emit(f'"m2o_model": {var_model_name}.id,')
-                    cw.emit(
-                        'env["code.generator.model.code.import"].create([value])'
-                    )
+                    cw.emit('env["code.generator.model.code.import"].create([value])')
                     cw.emit()
 
             # TODO est-ce que le code est bien connecté à tous les modèles?
@@ -2027,9 +1838,7 @@ class CodeGeneratorWriter(models.Model):
                         cw.emit(f'"type": "{constraint_id.type}",')
                         cw.emit('"code_generator_id": code_generator_id.id,')
                         cw.emit('"module": code_generator_id.id,')
-                        var_model_name = (
-                            f"model_{model_id.model.replace('.','_')}"
-                        )
+                        var_model_name = f"model_{model_id.model.replace('.','_')}"
                         cw.emit(f'"model": {var_model_name}.id,')
                     cw.emit(",")
             cw.emit('env["ir.model.constraint"].create(lst_value)')
@@ -2057,9 +1866,7 @@ class CodeGeneratorWriter(models.Model):
                 )
                 continue
             group_name = f"{ir_model_data.module}.{ir_model_data.name}"
-            cw.emit(
-                f'group_id = env.ref("{group_name}").with_context(lang=lang)'
-            )
+            cw.emit(f'group_id = env.ref("{group_name}").with_context(lang=lang)')
             cw.emit('access_id = env["ir.model.access"].create([{')
             cw.emit(f'"name": "{access_id.name}",')
             cw.emit(f'"model_id": {variable_model_model}.id,')
@@ -2096,9 +1903,7 @@ class CodeGeneratorWriter(models.Model):
             cw.emit()
 
     def set_extra_get_lst_file_generate(self, module):
-        super(CodeGeneratorWriter, self).set_extra_get_lst_file_generate(
-            module
-        )
+        super(CodeGeneratorWriter, self).set_extra_get_lst_file_generate(module)
         if (
             module.pre_init_hook_show
             or module.post_init_hook_show

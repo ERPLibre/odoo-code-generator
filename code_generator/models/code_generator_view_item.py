@@ -102,9 +102,7 @@ class CodeGeneratorViewItem(models.Model):
 
     help = fields.Char(help="Show help to user about this item.")
 
-    icon = fields.Char(
-        help="Example fa-television. Only supported with button."
-    )
+    icon = fields.Char(help="Example fa-television. Only supported with button.")
 
     inner_text = fields.Char(help="Inner text into div.")
 

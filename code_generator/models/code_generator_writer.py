@@ -17,10 +17,11 @@ import unidecode
 from code_writer import CodeWriter
 from lxml import etree as ET
 from lxml.builder import E
+from PIL import Image
+
 from odoo import api, fields, models
 from odoo.models import MAGIC_COLUMNS, is_definition_class
 from odoo.tools.misc import mute_logger
-from PIL import Image
 
 from .. import code_generator_data
 from ..extractor_controller import ExtractorController
@@ -50,9 +51,7 @@ XML_HEAD = XML_VERSION + XML_ODOO_OPENING_TAG
 XML_ODOO_CLOSING_TAG = ["</odoo>"]
 FROM_ODOO_IMPORTS = ["from odoo import _, api, models, fields"]
 MODEL_HEAD = FROM_ODOO_IMPORTS + BREAK_LINE
-FROM_ODOO_IMPORTS_SUPERUSER = [
-    "from odoo import _, api, models, fields, SUPERUSER_ID"
-]
+FROM_ODOO_IMPORTS_SUPERUSER = ["from odoo import _, api, models, fields, SUPERUSER_ID"]
 MODEL_SUPERUSER_HEAD = FROM_ODOO_IMPORTS_SUPERUSER + BREAK_LINE
 
 
@@ -190,9 +189,7 @@ class CodeGeneratorWriter(models.Model):
         class_4inherit = (
             "models.TransientModel"
             if model.transient
-            else (
-                "models.AbstractModel" if model._abstract else "models.Model"
-            )
+            else ("models.AbstractModel" if model._abstract else "models.Model")
         )
         if model.m2o_inherit_py_class.name:
             class_4inherit += ", %s" % model.m2o_inherit_py_class.name
@@ -290,9 +287,7 @@ class CodeGeneratorWriter(models.Model):
         """Value of the class attribute ``attr`` of ``model_name`` once the
         classes of ``module_name`` are left out: what the model would have
         without the generated module. None when no class sets it."""
-        for cls in self._get_definition_classes_outside_module(
-            model_name, module_name
-        ):
+        for cls in self._get_definition_classes_outside_module(model_name, module_name):
             if attr in vars(cls):
                 return vars(cls)[attr]
         return None
@@ -322,9 +317,7 @@ class CodeGeneratorWriter(models.Model):
             return 1
         return 0
 
-    def _get_own_constraints(
-        self, constraints_id, model, module, model_prefix
-    ):
+    def _get_own_constraints(self, constraints_id, model, module, model_prefix):
         """The rows of ``constraints_id`` that ``module`` declares on
         ``model``, one per key, in the order of their first appearance.
 
@@ -360,7 +353,6 @@ class CodeGeneratorWriter(models.Model):
         """
 
         if model.o2m_server_constrains:
-
             cw.emit()
 
             for sconstrain in model.o2m_server_constrains:
@@ -411,9 +403,7 @@ class CodeGeneratorWriter(models.Model):
                 constraint_name = constraint.name.replace(model_prefix, "")
                 constraint_definition = constraint.definition
                 constraint_message = (
-                    constraint.message
-                    if constraint.message
-                    else UNDEFINEDMESSAGE
+                    constraint.message if constraint.message else UNDEFINEDMESSAGE
                 )
 
                 lst_constraint.append(
@@ -423,9 +413,7 @@ class CodeGeneratorWriter(models.Model):
                 )
 
             cw.emit()
-            cw.emit_list(
-                lst_constraint, ("[", "]"), before="_sql_constraints = "
-            )
+            cw.emit_list(lst_constraint, ("[", "]"), before="_sql_constraints = ")
             cw.emit()
 
     def _set_static_description_file(self, module, application_icon):
@@ -470,9 +458,7 @@ class CodeGeneratorWriter(models.Model):
                 icon_path = module.icon
             else:
                 if application_icon:
-                    icon_path = application_icon[
-                        application_icon.find(",") + 1 :
-                    ]
+                    icon_path = application_icon[application_icon.find(",") + 1 :]
                     # icon_path = application_icon.replace(",", "/")
                 else:
                     icon_path = "static/description/icon_new_application.png"
@@ -496,21 +482,15 @@ class CodeGeneratorWriter(models.Model):
                 if module.template_module_id.icon_image:
                     logo = Image.open(
                         io.BytesIO(
-                            base64.b64decode(
-                                module.template_module_id.icon_image
-                            )
+                            base64.b64decode(module.template_module_id.icon_image)
                         )
                     )
                     icon = Image.open(icon_path)
                     # Change original size for better quality
                     if logo.width < minimal_size_width:
-                        new_h = int(
-                            logo.height / logo.width * minimal_size_width
-                        )
+                        new_h = int(logo.height / logo.width * minimal_size_width)
                         new_w = minimal_size_width
-                        logo = logo.resize(
-                            (new_w, new_h), Image.Resampling.LANCZOS
-                        )
+                        logo = logo.resize((new_w, new_h), Image.Resampling.LANCZOS)
                     ratio = 0.3
                     w = int(logo.width * ratio)
                     if icon.width != icon.height:
@@ -534,17 +514,13 @@ class CodeGeneratorWriter(models.Model):
                     code_generator_image = base64.b64decode(
                         module.template_module_id.icon_image
                     )
-                    module.icon_child_image = (
-                        module.template_module_id.icon_image
-                    )
+                    module.icon_child_image = module.template_module_id.icon_image
                     cg_data.write_file_binary(
                         static_description_icon_code_generator_path,
                         code_generator_image,
                     )
             else:
-                cg_data.write_file_binary(
-                    static_description_icon_path, content
-                )
+                cg_data.write_file_binary(static_description_icon_path, content)
                 module.icon_real_image = base64.b64encode(content)
         # else:
         #     static_description_icon_path = ""
@@ -606,9 +582,7 @@ class CodeGeneratorWriter(models.Model):
         for lang_local, lang_ISO in lst_lang:
             translation_file = os.path.join(i18n_path, f"{lang_ISO}.po")
 
-            if not self.env["ir.translation"].search(
-                [("lang", "=", lang_local)]
-            ):
+            if not self.env["ir.translation"].search([("lang", "=", lang_local)]):
                 with mute_logger("odoo.addons.base.models.ir_translation"):
                     self.env["base.language.install"].create(
                         [{"lang": lang_local, "overwrite": True}]
@@ -672,9 +646,7 @@ class CodeGeneratorWriter(models.Model):
         target_i18n_path = os.path.join(template_copied_dir, "i18n")
         lst_file = glob.glob(i18n_po_path) + glob.glob(i18n_pot_path)
         if lst_file:
-            code_generator_data.CodeGeneratorData.os_make_dirs(
-                target_i18n_path
-            )
+            code_generator_data.CodeGeneratorData.os_make_dirs(target_i18n_path)
             for file_name in lst_file:
                 shutil.copy(file_name, target_i18n_path)
 
@@ -793,15 +765,10 @@ class CodeGeneratorWriter(models.Model):
                 # Remove exclude_dependencies_str
                 if module.exclude_dependencies_str:
                     lst_exclude_depend = [
-                        py_str(a)
-                        for a in module.exclude_dependencies_str.split(";")
+                        py_str(a) for a in module.exclude_dependencies_str.split(";")
                     ]
-                    lst_depend = list(
-                        set(lst_depend) - set(lst_exclude_depend)
-                    )
-                cw.emit_list(
-                    lst_depend, ("[", "]"), before="'depends': ", after=","
-                )
+                    lst_depend = list(set(lst_depend) - set(lst_exclude_depend))
+                cw.emit_list(lst_depend, ("[", "]"), before="'depends': ", after=",")
 
             if module.external_dependencies_id and [
                 a for a in module.external_dependencies_id if not a.is_template
@@ -831,9 +798,7 @@ class CodeGeneratorWriter(models.Model):
                 cg_data.lst_manifest_data_files,
             )
             if lst_data:
-                cw.emit_list(
-                    lst_data, ("[", "]"), before="'data': ", after=","
-                )
+                cw.emit_list(lst_data, ("[", "]"), before="'data': ", after=",")
 
             cw.emit(f"'installable': True,")
 
@@ -922,9 +887,7 @@ class CodeGeneratorWriter(models.Model):
                 f"{self._get_model_model(record._name)}_{second}"
             )
             # Check if name already exist
-            model_data_exist = self.env["ir.model.data"].search(
-                [("name", "=", result)]
-            )
+            model_data_exist = self.env["ir.model.data"].search([("name", "=", result)])
             new_result = result
             i = 0
             while model_data_exist:
@@ -1003,9 +966,7 @@ class CodeGeneratorWriter(models.Model):
             else "%s_%sview" % (self._get_model_model(view.model), view.type)
         )
 
-    def _get_action_data_name(
-        self, action, server=False, creating=False, module=None
-    ):
+    def _get_action_data_name(self, action, server=False, creating=False, module=None):
         """
         Function to obtain the res_id-like action name
         :param action:
@@ -1014,12 +975,8 @@ class CodeGeneratorWriter(models.Model):
         :return:
         """
 
-        if not creating and self._get_ir_model_data(
-            action, module_name=module.name
-        ):
-            action_name = self._get_ir_model_data(
-                action, module_name=module.name
-            )
+        if not creating and self._get_ir_model_data(action, module_name=module.name):
+            action_name = self._get_ir_model_data(action, module_name=module.name)
             if not module or "." not in action_name:
                 return action_name
             lst_action = action_name.split(".")
@@ -1044,7 +1001,9 @@ class CodeGeneratorWriter(models.Model):
             #     "%s" % action.name[: 64 - len(model_model) - len(action_type)]
             # )
 
-            result_name = f"{model_model}_{self._lower_replace(new_action_name)}_{action_type}"
+            result_name = (
+                f"{model_model}_{self._lower_replace(new_action_name)}_{action_type}"
+            )
 
             # if new_action_name != action.name:
             #     _logger.warning(
@@ -1103,19 +1062,14 @@ class CodeGeneratorWriter(models.Model):
             search = [ast.literal_eval(expression_export_data)]
         # Search with active_test to support when active is False
         nomenclador_data = (
-            self.env[model.model]
-            .sudo()
-            .with_context(active_test=False)
-            .search(search)
+            self.env[model.model].sudo().with_context(active_test=False).search(search)
         )
         if not nomenclador_data:
             return
 
         ignore_name_export_data = model.ignore_name_export_data
         if ignore_name_export_data:
-            lst_ignore_name_export_data = ignore_name_export_data.strip(
-                ";"
-            ).split(";")
+            lst_ignore_name_export_data = ignore_name_export_data.strip(";").split(";")
             if lst_ignore_name_export_data:
                 new_nomenclator_data_list = [
                     a.id
@@ -1133,12 +1087,10 @@ class CodeGeneratorWriter(models.Model):
         lst_id = []
         lst_depend = []
         lst_field_id_blacklist = [
-            a.m2o_fields.id
-            for a in model.m2o_module.o2m_nomenclator_blacklist_fields
+            a.m2o_fields.id for a in model.m2o_module.o2m_nomenclator_blacklist_fields
         ]
         lst_field_id_whitelist = [
-            a.m2o_fields.id
-            for a in model.m2o_module.o2m_nomenclator_whitelist_fields
+            a.m2o_fields.id for a in model.m2o_module.o2m_nomenclator_whitelist_fields
         ]
         lst_record = []
         lst_new_data_to_write = []
@@ -1156,10 +1108,7 @@ class CodeGeneratorWriter(models.Model):
             lst_ignore_field_name = []
             for rfield in f2exports:
                 # whitelist check
-                if (
-                    lst_field_id_whitelist
-                    and rfield.id not in lst_field_id_whitelist
-                ):
+                if lst_field_id_whitelist and rfield.id not in lst_field_id_whitelist:
                     continue
                 # blacklist check
                 if rfield.id in lst_field_id_blacklist:
@@ -1286,9 +1235,7 @@ class CodeGeneratorWriter(models.Model):
                             #     decode_record,
                             # )
                             if add_in_search_and_replace_file:
-                                pattern_str = (
-                                    '<attribute name="href">%s</attribute>'
-                                )
+                                pattern_str = '<attribute name="href">%s</attribute>'
                                 str_to_search = pattern_str % record.name
                                 str_to_replace = pattern_str % url_path_file
                                 dct_search_and_replace_in_file[
@@ -1313,14 +1260,10 @@ class CodeGeneratorWriter(models.Model):
                         rfield.name == "arch" and rfield.model == "ir.ui.view"
                     ):
                         root = ET.fromstring(record_value)
-                        child = E.field(
-                            {"name": rfield.name, "type": "xml"}, root
-                        )
+                        child = E.field({"name": rfield.name, "type": "xml"}, root)
 
                     else:
-                        child = E.field(
-                            {"name": rfield.name}, str(record_value)
-                        )
+                        child = E.field({"name": rfield.name}, str(record_value))
 
                     if not delete_node and child is not None:
                         lst_field.append(child)
@@ -1433,20 +1376,17 @@ _logger = logging.getLogger(__name__)"""
                         and attach_id.datas_fname == attach_id_iter.datas_fname
                     ):
                         if attach_id.datas == attach_id_iter.datas:
-                            dct_associate_duplicate_attach_id[
-                                attach_id_iter.id
-                            ] = attach_id.id
-                            dct_associate_duplicate_attach_id_index[
-                                i_attach
-                            ] = i
+                            dct_associate_duplicate_attach_id[attach_id_iter.id] = (
+                                attach_id.id
+                            )
+                            dct_associate_duplicate_attach_id_index[i_attach] = i
                         else:
                             # Support rename for picture, the name is the same, but it's a different picture
                             new_data_to_write = lst_new_data_to_write[i_attach]
                             if (
                                 new_data_to_write
                                 and attach_id_iter.index_content == "image"
-                                and i_attach
-                                not in lst_attachment_id_index_has_rename
+                                and i_attach not in lst_attachment_id_index_has_rename
                             ):
                                 (
                                     record_value,
@@ -1456,10 +1396,8 @@ _logger = logging.getLogger(__name__)"""
                                     str(i_attach).encode("utf-8")
                                 ).hexdigest()[:6]
 
-                                new_data_to_write[1] = (
-                                    self.rename_filename_with_uuid(
-                                        url_path_file_module, unique_str
-                                    )
+                                new_data_to_write[1] = self.rename_filename_with_uuid(
+                                    url_path_file_module, unique_str
                                 )
 
                                 element = ET.tostring(
@@ -1468,22 +1406,16 @@ _logger = logging.getLogger(__name__)"""
                                 new_name = self.rename_filename_with_uuid(
                                     attach_id.name, unique_str
                                 )
-                                new_datas_fname = (
-                                    self.rename_filename_with_uuid(
-                                        attach_id.datas_fname, unique_str
-                                    )
+                                new_datas_fname = self.rename_filename_with_uuid(
+                                    attach_id.datas_fname, unique_str
                                 )
                                 new_element = element.replace(
                                     attach_id.name, new_name
-                                ).replace(
-                                    attach_id.datas_fname, new_datas_fname
-                                )
+                                ).replace(attach_id.datas_fname, new_datas_fname)
                                 lst_ele_attach_xml[i_attach] = ET.fromstring(
                                     new_element
                                 )
-                                lst_attachment_id_index_has_rename.append(
-                                    i_attach
-                                )
+                                lst_attachment_id_index_has_rename.append(i_attach)
 
         # Detect /web/image/ in views, change attachment_id.id to his xml_id
         for view_id in lst_view_id:
@@ -1551,9 +1483,7 @@ _logger = logging.getLogger(__name__)"""
                 ):
                     # change link, to the master
                     new_i = dct_associate_duplicate_attach_id_index[i]
-                    new_i_attach_id = dct_associate_duplicate_attach_id[
-                        i_attach_id
-                    ]
+                    new_i_attach_id = dct_associate_duplicate_attach_id[i_attach_id]
                 else:
                     new_i = i
                     new_i_attach_id = i_attach_id
@@ -1571,9 +1501,7 @@ _logger = logging.getLogger(__name__)"""
         if dct_replace_view:
             str_result_view = result_view.decode("utf-8")
             for attach_link, new_attach_link in dct_replace_view.items():
-                str_result_view = str_result_view.replace(
-                    attach_link, new_attach_link
-                )
+                str_result_view = str_result_view.replace(attach_link, new_attach_link)
             dct_result.get("ir_ui_view")[0] = str_result_view.encode("utf-8")
 
         # Remove unused image, missing from /web/image/ link
@@ -1643,9 +1571,7 @@ _logger = logging.getLogger(__name__)"""
                     file_name,
                     lst_value,
                 ) in dct_search_and_replace_in_file.items():
-                    dct_search_and_replace_in_file_global[file_name].extend(
-                        lst_value
-                    )
+                    dct_search_and_replace_in_file_global[file_name].extend(lst_value)
         for model_model, tpl_result in dct_result.items():
             (
                 result,
@@ -1660,9 +1586,7 @@ _logger = logging.getLogger(__name__)"""
             if not any(tpl_result):
                 # it's empty
                 continue
-            data_file_path = os.path.join(
-                cg_data.data_path, f"{model_model}.xml"
-            )
+            data_file_path = os.path.join(cg_data.data_path, f"{model_model}.xml")
 
             for new_data_to_write in lst_new_data_to_write:
                 if not new_data_to_write:
@@ -1686,18 +1610,14 @@ _logger = logging.getLogger(__name__)"""
                 )
             else:
                 new_result = result
-            lst_to_replace = dct_search_and_replace_in_file_global.get(
-                data_file_path
-            )
+            lst_to_replace = dct_search_and_replace_in_file_global.get(data_file_path)
             if lst_to_replace:
                 for str_search, str_replace in lst_to_replace:
                     new_result = new_result.replace(
                         str_search.encode(), str_replace.encode()
                     )
 
-            cg_data.write_file_binary(
-                data_file_path, new_result, data_file=True
-            )
+            cg_data.write_file_binary(data_file_path, new_result, data_file=True)
 
             abs_path_file = os.path.join("data", f"{model_model}.xml")
 
@@ -1721,15 +1641,11 @@ _logger = logging.getLogger(__name__)"""
 
         # Group by parent_id
         lst_menu_root = menus.filtered(lambda x: not x.parent_id).sorted(
-            key=lambda x: self._get_menu_data_name(x, module=module).split(
-                "."
-            )[-1]
+            key=lambda x: self._get_menu_data_name(x, module=module).split(".")[-1]
         )
         lst_menu_item = menus.filtered(lambda x: x.parent_id and x.child_id)
         lst_menu_last_child = menus.filtered(lambda x: not x.child_id).sorted(
-            key=lambda x: self._get_menu_data_name(x, module=module).split(
-                "."
-            )[-1]
+            key=lambda x: self._get_menu_data_name(x, module=module).split(".")[-1]
         )
         nb_root = len(lst_menu_root)
         nb_item = len(lst_menu_item)
@@ -1756,9 +1672,9 @@ _logger = logging.getLogger(__name__)"""
             if lst_menu_to_order:
                 lst_menu_ordered = sorted(
                     lst_menu_to_order,
-                    key=lambda x: self._get_menu_data_name(
-                        x, module=module
-                    ).split(".")[-1],
+                    key=lambda x: self._get_menu_data_name(x, module=module).split(".")[
+                        -1
+                    ],
                 )
                 for menu_ordered in lst_menu_ordered:
                     lst_menu.append(menu_ordered)
@@ -1776,10 +1692,7 @@ _logger = logging.getLogger(__name__)"""
         lst_menu_xml = []
 
         for i, menu in enumerate(lst_menu):
-
-            menu_id = self._get_menu_data_name(
-                menu, ignore_module=True, module=module
-            )
+            menu_id = self._get_menu_data_name(menu, ignore_module=True, module=module)
             dct_menu_item = {"id": menu_id}
             if menu.name != menu_id:
                 dct_menu_item["name"] = menu.name
@@ -1789,9 +1702,7 @@ _logger = logging.getLogger(__name__)"""
                     menu.action
                 except Exception as e:
                     # missing action on menu
-                    _logger.error(
-                        f"Missing action window on menu {menu.name}."
-                    )
+                    _logger.error(f"Missing action window on menu {menu.name}.")
                     continue
 
                 if menu.action:
@@ -1877,7 +1788,9 @@ _logger = logging.getLogger(__name__)"""
         for line in content.split("\n"):
             # count first space
             if line.strip():
-                new_content += f'{"  " * (len(line) - len(line.lstrip()))}{line.strip()}\n'
+                new_content += (
+                    f'{"  " * (len(line) - len(line.lstrip()))}{line.strip()}\n'
+                )
             else:
                 new_content += "\n"
         return new_content
@@ -1927,18 +1840,14 @@ _logger = logging.getLogger(__name__)"""
         # Views
         #
         for view in view_filtered_ids:
-
             view_type = view.type
 
             lst_view_type = list(
                 dict(
-                    self.env["code.generator.view"]
-                    ._fields["view_type"]
-                    .selection
+                    self.env["code.generator.view"]._fields["view_type"].selection
                 ).keys()
             )
             if view_type in lst_view_type:
-
                 str_id_system = self._get_id_view_model_data(
                     view, model="ir.ui.view", is_internal=True
                 )
@@ -1964,18 +1873,14 @@ _logger = logging.getLogger(__name__)"""
                     lst_field.append(E.field({"name": "key"}, view.key))
 
                 if view.priority != 16:
-                    lst_field.append(
-                        E.field({"name": "priority"}, str(view.priority))
-                    )
+                    lst_field.append(E.field({"name": "priority"}, str(view.priority)))
 
                 if view.inherit_id:
                     lst_field.append(
                         E.field(
                             {
                                 "name": "inherit_id",
-                                "ref": self._get_view_data_name(
-                                    view.inherit_id
-                                ),
+                                "ref": self._get_view_data_name(view.inherit_id),
                             }
                         )
                     )
@@ -1984,9 +1889,7 @@ _logger = logging.getLogger(__name__)"""
                         lst_field.append(E.field({"name": "mode"}, "primary"))
 
                 if not view.active:
-                    lst_field.append(
-                        E.field({"name": "active", "eval": "False"})
-                    )
+                    lst_field.append(E.field({"name": "active", "eval": "False"}))
 
                 if view.arch_base:
                     uid = str(uuid.uuid1())
@@ -2007,21 +1910,13 @@ _logger = logging.getLogger(__name__)"""
                         str_arch_base = str_arch_base[
                             len(str_data_begin) : -len(str_data_end)
                         ]
-                    dct_replace[uid] = self._setup_xml_indent(
-                        str_arch_base, indent=3
-                    )
-                    lst_field.append(
-                        E.field({"name": "arch", "type": "xml"}, uid)
-                    )
+                    dct_replace[uid] = self._setup_xml_indent(str_arch_base, indent=3)
+                    lst_field.append(E.field({"name": "arch", "type": "xml"}, uid))
 
                 if view.groups_id:
-                    lst_field.append(
-                        self._get_m2m_groups_etree(view.groups_id)
-                    )
+                    lst_field.append(self._get_m2m_groups_etree(view.groups_id))
 
-                info = E.record(
-                    {"id": str_id, "model": "ir.ui.view"}, *lst_field
-                )
+                info = E.record({"id": str_id, "model": "ir.ui.view"}, *lst_field)
                 lst_item_xml.append(ET.Comment("end line"))
                 lst_item_xml.append(info)
 
@@ -2041,9 +1936,7 @@ _logger = logging.getLogger(__name__)"""
                 lst_item_template.append(info)
 
             else:
-                _logger.error(
-                    f"View type {view_type} of {view.name} not supported."
-                )
+                _logger.error(f"View type {view_type} of {view.name} not supported.")
 
         #
         # Action Windows
@@ -2055,9 +1948,7 @@ _logger = logging.getLogger(__name__)"""
                 act_window, model="ir.actions.act_window", is_internal=True
             )
             if not record_id:
-                record_id = self._get_action_data_name(
-                    act_window, creating=True
-                )
+                record_id = self._get_action_data_name(act_window, creating=True)
 
             cg_act_window_id = (
                 self.env["code.generator.act_window"]
@@ -2099,22 +1990,16 @@ _logger = logging.getLogger(__name__)"""
                     E.field(
                         {
                             "name": "view_id",
-                            "ref": self._get_view_data_name(
-                                act_window.view_id
-                            ),
+                            "ref": self._get_view_data_name(act_window.view_id),
                         }
                     )
                 )
 
             if act_window.domain != "[]" and act_window.domain:
-                lst_field.append(
-                    E.field({"name": "domain"}, act_window.domain)
-                )
+                lst_field.append(E.field({"name": "domain"}, act_window.domain))
 
             if act_window.context != "{}":
-                lst_field.append(
-                    E.field({"name": "context"}, act_window.context)
-                )
+                lst_field.append(E.field({"name": "context"}, act_window.context))
 
             # src_model = (
             #     act_window.binding_model_id.model
@@ -2130,9 +2015,7 @@ _logger = logging.getLogger(__name__)"""
             #     )
 
             if act_window.target != "current":
-                lst_field.append(
-                    E.field({"name": "target"}, act_window.target)
-                )
+                lst_field.append(E.field({"name": "target"}, act_window.target))
 
             if view_mode != "list,form" and view_mode != "form,list":
                 lst_field.append(E.field({"name": "view_mode"}, view_mode))
@@ -2141,18 +2024,14 @@ _logger = logging.getLogger(__name__)"""
                 lst_field.append(E.field({"name": "usage", "eval": "True"}))
 
             if act_window.limit != 80 and act_window.limit != 0:
-                lst_field.append(
-                    E.field({"name": "limit"}, str(act_window.limit))
-                )
+                lst_field.append(E.field({"name": "limit"}, str(act_window.limit)))
 
             if act_window.search_view_id:
                 lst_field.append(
                     E.field(
                         {
                             "name": "search_view_id",
-                            "ref": self._get_view_data_name(
-                                act_window.search_view_id
-                            ),
+                            "ref": self._get_view_data_name(act_window.search_view_id),
                         }
                     )
                 )
@@ -2166,9 +2045,7 @@ _logger = logging.getLogger(__name__)"""
                 )
 
             if act_window.groups_id:
-                lst_field.append(
-                    self._get_m2m_groups_etree(act_window.groups_id)
-                )
+                lst_field.append(self._get_m2m_groups_etree(act_window.groups_id))
 
             info = E.record(
                 {"id": record_id, "model": "ir.actions.act_window"},
@@ -2181,7 +2058,6 @@ _logger = logging.getLogger(__name__)"""
         # Server Actions
         #
         for server_action in server_action_ids:
-
             lst_field = [
                 E.field({"name": "name"}, server_action.name),
                 E.field(
@@ -2233,15 +2109,11 @@ _logger = logging.getLogger(__name__)"""
                 record_id = self._get_action_data_name(
                     server_action, server=True, creating=True
                 )
-            info = E.record(
-                {"id": record_id, "model": "ir.actions.server"}, *lst_field
-            )
+            info = E.record({"id": record_id, "model": "ir.actions.server"}, *lst_field)
             lst_item_xml.append(ET.Comment("end line"))
 
             if server_action.comment:
-                lst_item_xml.append(
-                    ET.Comment(text=f" {server_action.comment} ")
-                )
+                lst_item_xml.append(ET.Comment(text=f" {server_action.comment} "))
 
             lst_item_xml.append(info)
 
@@ -2271,9 +2143,9 @@ _logger = logging.getLogger(__name__)"""
 
         if dct_replace_template:
             root_template = E.odoo({}, *lst_item_template)
-            content_template = XML_VERSION_HEADER.encode(
-                "utf-8"
-            ) + ET.tostring(root_template, pretty_print=True)
+            content_template = XML_VERSION_HEADER.encode("utf-8") + ET.tostring(
+                root_template, pretty_print=True
+            )
             str_content_template = content_template.decode()
 
             str_content_template = str_content_template.replace(
@@ -2281,18 +2153,16 @@ _logger = logging.getLogger(__name__)"""
             )
             for key, value in dct_replace_template.items():
                 str_content_template = str_content_template.replace(key, value)
-            str_content_template = self._change_xml_2_to_4_spaces(
-                str_content_template
-            )[:-1]
+            str_content_template = self._change_xml_2_to_4_spaces(str_content_template)[
+                :-1
+            ]
 
             views_path = cg_data.views_path
             xml_file_path = os.path.join(
                 views_path,
                 f"{module.name}_templates.xml",
             )
-            cg_data.write_file_str(
-                xml_file_path, str_content_template, data_file=True
-            )
+            cg_data.write_file_str(xml_file_path, str_content_template, data_file=True)
 
     def _set_model_xmlreport_file(self, module, model, model_model):
         """
@@ -2311,16 +2181,11 @@ _logger = logging.getLogger(__name__)"""
         l_model_report_file = XML_HEAD + BLANK_LINE
 
         for report in model.o2m_reports.with_context(lang=None):
-
-            l_model_report_file.append(
-                '<template id="%s">' % report.report_name
-            )
+            l_model_report_file.append('<template id="%s">' % report.report_name)
 
             str_arch_base = (
                 report.m2o_template.arch_base
-                if not report.m2o_template.arch_base.startswith(
-                    XML_VERSION_STR
-                )
+                if not report.m2o_template.arch_base.startswith(XML_VERSION_STR)
                 else report.m2o_template.arch_base[len(XML_VERSION_STR) :]
             )
             l_model_report_file.append(
@@ -2334,9 +2199,7 @@ _logger = logging.getLogger(__name__)"""
                 % report.report_name
             )
 
-            l_model_report_file.append(
-                '<field name="model">%s</field>' % report.model
-            )
+            l_model_report_file.append('<field name="model">%s</field>' % report.model)
 
             l_model_report_file.append(
                 '<field name="name">%s</field>' % report.report_name
@@ -2346,9 +2209,7 @@ _logger = logging.getLogger(__name__)"""
                 '<field name="file">%s</field>' % report.report_name
             )
 
-            l_model_report_file.append(
-                '<field name="string">%s</field>' % report.name
-            )
+            l_model_report_file.append('<field name="string">%s</field>' % report.name)
 
             l_model_report_file.append(
                 '<field name="report_type">%s</field>' % report.report_type
@@ -2367,8 +2228,7 @@ _logger = logging.getLogger(__name__)"""
 
             if report.attachment_use:
                 l_model_report_file.append(
-                    '<field name="attachment_use">%s</field>'
-                    % report.attachment_use
+                    '<field name="attachment_use">%s</field>' % report.attachment_use
                 )
 
             if report.attachment:
@@ -2385,17 +2245,13 @@ _logger = logging.getLogger(__name__)"""
                 )
 
             if report.groups_id:
-                l_model_report_file.append(
-                    self._get_m2m_groups(report.groups_id)
-                )
+                l_model_report_file.append(self._get_m2m_groups(report.groups_id))
 
             l_model_report_file.append("</record>")
 
             l_model_report_file += XML_ODOO_CLOSING_TAG
 
-        xmlreport_file_path = os.path.join(
-            cg_data.reports_path, f"{model_model}.xml"
-        )
+        xmlreport_file_path = os.path.join(cg_data.reports_path, f"{model_model}.xml")
         cg_data.write_file_lst_content(
             xmlreport_file_path, l_model_report_file, data_file=True
         )
@@ -2458,9 +2314,9 @@ _logger = logging.getLogger(__name__)"""
 
         cw = CodeWriter()
 
-        code_ids = model.o2m_codes.filtered(
-            lambda x: not x.is_templated
-        ).sorted(key=lambda x: x.sequence)
+        code_ids = model.o2m_codes.filtered(lambda x: not x.is_templated).sorted(
+            key=lambda x: x.sequence
+        )
         code_import_ids = model.o2m_code_import.filtered(
             lambda x: not x.is_templated
         ).sorted(key=lambda x: x.sequence)
@@ -2474,10 +2330,7 @@ _logger = logging.getLogger(__name__)"""
             has_context_manager = False
             lst_import = MODEL_HEAD
             for code_id in code_ids:
-                if (
-                    code_id.decorator
-                    and "@contextmanager" in code_id.decorator
-                ):
+                if code_id.decorator and "@contextmanager" in code_id.decorator:
                     has_context_manager = True
             if has_context_manager:
                 lst_import.insert(1, "from contextlib import contextmanager")
@@ -2486,10 +2339,7 @@ _logger = logging.getLogger(__name__)"""
                 str_line = line.strip()
                 cw.emit(str_line)
 
-            if (
-                model.m2o_inherit_py_class.name
-                and model.m2o_inherit_py_class.module
-            ):
+            if model.m2o_inherit_py_class.name and model.m2o_inherit_py_class.module:
                 cw.emit(
                     f"from {model.m2o_inherit_py_class.module} import"
                     f" {model.m2o_inherit_py_class.name}"
@@ -2540,9 +2390,8 @@ _logger = logging.getLogger(__name__)"""
                         model.model, attr, module.name
                     )
 
-            if (
-                model.description
-                and model.description != dct_attr_outside.get("_description")
+            if model.description and model.description != dct_attr_outside.get(
+                "_description"
             ):
                 cw.emit(f"_description = {py_str(model.description)}")
             elif not lst_inherit or add_name:
@@ -2569,14 +2418,10 @@ _logger = logging.getLogger(__name__)"""
                             lst_method_before.append(code_id)
 
             lst_method_after = [
-                code_id
-                for code_id in code_ids
-                if code_id not in lst_method_before
+                code_id for code_id in code_ids if code_id not in lst_method_before
             ]
 
-            self._write_code(
-                cw, model, module, lst_method_before, key_special_endline
-            )
+            self._write_code(cw, model, module, lst_method_before, key_special_endline)
 
             self._get_model_fields(cw, model, module, f2exports)
 
@@ -2584,9 +2429,7 @@ _logger = logging.getLogger(__name__)"""
             #     [("m2o_module", "=", module.id)]
             # )
 
-            self._write_code(
-                cw, model, module, lst_method_after, key_special_endline
-            )
+            self._write_code(cw, model, module, lst_method_after, key_special_endline)
 
         if model.transient:
             pypath = cg_data.wizards_path
@@ -2620,14 +2463,11 @@ _logger = logging.getLogger(__name__)"""
             l_module_security = ["<data>\n"]
 
             for group in module.o2m_groups:
-
                 l_module_security += [
                     '<record model="res.groups" id="%s">'
                     % self._get_group_data_name(group)
                 ]
-                l_module_security += [
-                    '<field name="name">%s</field>' % group.name
-                ]
+                l_module_security += ['<field name="name">%s</field>' % group.name]
 
                 if group.comment:
                     l_module_security += [
@@ -2722,9 +2562,7 @@ _logger = logging.getLogger(__name__)"""
             )
 
             access_group = (
-                self._get_group_data_name(access.group_id)
-                if access.group_id
-                else ""
+                self._get_group_data_name(access.group_id) if access.group_id else ""
             )
 
             line = io.StringIO()
@@ -2771,9 +2609,7 @@ _logger = logging.getLogger(__name__)"""
                 rule_id = self._lower_replace(rule.name)
             else:
                 rule_id = "%s_rrule_%s" % (
-                    self._get_model_data_name(
-                        rule.model_id, module_name=module.name
-                    ),
+                    self._get_model_data_name(rule.model_id, module_name=module.name),
                     rule.id,
                 )
             l_model_rules.append(
@@ -2808,19 +2644,13 @@ _logger = logging.getLogger(__name__)"""
                 l_model_rules.append('<field name="perm_read" eval="False" />')
 
             if not rule.perm_create:
-                l_model_rules.append(
-                    '<field name="perm_create" eval="False" />'
-                )
+                l_model_rules.append('<field name="perm_create" eval="False" />')
 
             if not rule.perm_write:
-                l_model_rules.append(
-                    '<field name="perm_write" eval="False" />'
-                )
+                l_model_rules.append('<field name="perm_write" eval="False" />')
 
             if not rule.perm_unlink:
-                l_model_rules.append(
-                    '<field name="perm_unlink" eval="False" />'
-                )
+                l_model_rules.append('<field name="perm_unlink" eval="False" />')
 
             l_model_rules.append("</record>\n")
 
@@ -2880,9 +2710,7 @@ _logger = logging.getLogger(__name__)"""
         compute = None
         lst_last_field_attribute = []
         extra_info = (
-            self.env[f2export.model]
-            .fields_get(f2export.name)
-            .get(f2export.name)
+            self.env[f2export.model].fields_get(f2export.name).get(f2export.name)
         )
         dct_field_attribute = {}
 
@@ -2911,14 +2739,10 @@ _logger = logging.getLogger(__name__)"""
                     dct_field_attribute["compute"] = new_value_compute
             # Rename attribute
             if "relation" in dct_field_attribute.keys():
-                dct_field_attribute["comodel_name"] = dct_field_attribute[
-                    "relation"
-                ]
+                dct_field_attribute["comodel_name"] = dct_field_attribute["relation"]
                 del dct_field_attribute["relation"]
             if "field_description" in dct_field_attribute.keys():
-                dct_field_attribute["string"] = dct_field_attribute[
-                    "field_description"
-                ]
+                dct_field_attribute["string"] = dct_field_attribute["field_description"]
                 del dct_field_attribute["field_description"]
             if "relation_field" in dct_field_attribute.keys():
                 dct_field_attribute["inverse_name"] = dct_field_attribute[
@@ -2926,9 +2750,7 @@ _logger = logging.getLogger(__name__)"""
                 ]
                 del dct_field_attribute["relation_field"]
             if "relation_table" in dct_field_attribute.keys():
-                dct_field_attribute["relation"] = dct_field_attribute[
-                    "relation_table"
-                ]
+                dct_field_attribute["relation"] = dct_field_attribute["relation_table"]
                 del dct_field_attribute["relation_table"]
             if "copied" in dct_field_attribute.keys():
                 dct_field_attribute["copy"] = dct_field_attribute["copied"]
@@ -2970,10 +2792,7 @@ _logger = logging.getLogger(__name__)"""
                     )
 
             # Respect sequence in list, order listed by human preference
-            if (
-                f2export.ttype in ("selection", "reference")
-                and not f2export.related
-            ):
+            if f2export.ttype in ("selection", "reference") and not f2export.related:
                 # cannot support selection item with related attributes
                 str_selection = f2export.get_selection()
                 if str_selection:
@@ -2984,9 +2803,7 @@ _logger = logging.getLogger(__name__)"""
                     dct_field_attribute["comodel_name"] = f2export.relation
 
                 if f2export.ttype == "one2many" and f2export.relation_field:
-                    dct_field_attribute["inverse_name"] = (
-                        f2export.relation_field
-                    )
+                    dct_field_attribute["inverse_name"] = f2export.relation_field
 
                 if f2export.ttype == "many2many":
                     # elif f2export.relation_table.startswith("x_"):
@@ -3001,9 +2818,7 @@ _logger = logging.getLogger(__name__)"""
                         )
                         != self._get_many2many_default_names(f2export)
                     ):
-                        dct_field_attribute["relation"] = (
-                            f2export.relation_table
-                        )
+                        dct_field_attribute["relation"] = f2export.relation_table
                         dct_field_attribute["column1"] = f2export.column1
                         dct_field_attribute["column2"] = f2export.column2
                     elif (
@@ -3014,23 +2829,22 @@ _logger = logging.getLogger(__name__)"""
                     ):
                         # TODO need to validate it's not exist, the new relation table
                         # relation can be empty, the system will generate it, but crash if highter then 63
-                        new_relation_table = f"{f2export.name}_{f2export.model.replace('.', '_')}_rel"
+                        new_relation_table = (
+                            f"{f2export.name}_{f2export.model.replace('.', '_')}_rel"
+                        )
                         if len(new_relation_table) > 63:
                             # again!
-                            lst_split_relation_t = f2export.relation_table[
-                                :-4
-                            ].split("_")
+                            lst_split_relation_t = f2export.relation_table[:-4].split(
+                                "_"
+                            )
                             if lst_split_relation_t[0] == "x":
                                 lst_split_relation_t = lst_split_relation_t[1:]
                             # Take only first later of each word
                             new_relation_table = (
-                                "_".join([a[0] for a in lst_split_relation_t])
-                                + "_rel"
+                                "_".join([a[0] for a in lst_split_relation_t]) + "_rel"
                             )
                             if len(new_relation_table) > 63:
-                                new_relation_table = new_relation_table[
-                                    :63
-                                ].trim("_")
+                                new_relation_table = new_relation_table[:63].trim("_")
                         dct_field_attribute["relation"] = new_relation_table
                 if extra_info:
                     domain_info = extra_info.get("domain")
@@ -3043,9 +2857,7 @@ _logger = logging.getLogger(__name__)"""
                 if f2export.force_domain:
                     try:
                         eval(f2export.force_domain)
-                        dct_field_attribute["domain_raw"] = (
-                            f2export.force_domain
-                        )
+                        dct_field_attribute["domain_raw"] = f2export.force_domain
                     except Exception as e:
                         # Cannot transform it in string
                         dct_field_attribute["domain"] = f2export.force_domain
@@ -3064,8 +2876,7 @@ _logger = logging.getLogger(__name__)"""
             ):
                 if not (
                     related_field_id
-                    and related_field_id.field_description
-                    == f2export.field_description
+                    and related_field_id.field_description == f2export.field_description
                 ):
                     dct_field_attribute["string"] = f2export.field_description
 
@@ -3083,8 +2894,7 @@ _logger = logging.getLogger(__name__)"""
             if f2export.readonly and not code_generator_compute:
                 # Note that a computed field without an inverse method is readonly by default.
                 if not (
-                    related_field_id
-                    and related_field_id.readonly == f2export.readonly
+                    related_field_id and related_field_id.readonly == f2export.readonly
                 ):
                     dct_field_attribute["readonly"] = True
 
@@ -3263,9 +3073,7 @@ _logger = logging.getLogger(__name__)"""
                 lst_field_attribute.append(f"{key}={value}")
 
         lst_field_attribute = (
-            lst_first_field_attribute
-            + lst_field_attribute
-            + lst_last_field_attribute
+            lst_first_field_attribute + lst_field_attribute + lst_last_field_attribute
         )
 
         return lst_field_attribute, has_endline, compute, True
@@ -3305,8 +3113,7 @@ _logger = logging.getLogger(__name__)"""
             model.field_id.filtered(
                 lambda field: field.name not in MAGIC_FIELDS
                 and (
-                    module.name
-                    in [a.strip() for a in field.modules.split(",")]
+                    module.name in [a.strip() for a in field.modules.split(",")]
                     or not field.modules
                 )
             )
@@ -3365,9 +3172,7 @@ _logger = logging.getLogger(__name__)"""
             code_formatted = code_formatted.replace("'\\\"'", "'\\\\\"'")
             code_formatted = code_formatted.replace("\"''", "\"\\''")
             code_formatted = code_formatted.replace('}"\'"', '}\\"\'"')
-            code_formatted = code_formatted.replace(
-                "osascript -e ", "osascript -e \\"
-            )
+            code_formatted = code_formatted.replace("osascript -e ", "osascript -e \\")
             code_formatted = code_formatted.replace(
                 '\\"{cmd}{str_keep_open}\\"',
                 '\\\\"{cmd}{str_keep_open}\\\\"',
@@ -3379,18 +3184,14 @@ _logger = logging.getLogger(__name__)"""
             code_formatted = code_formatted.replace(
                 'force replace " to "', 'force replace " to \\"'
             )
-            code_formatted = code_formatted.replace(
-                "{value_error}", "\\{value_error}"
-            )
+            code_formatted = code_formatted.replace("{value_error}", "\\{value_error}")
             code_formatted = code_formatted.replace(
                 '\\"{s_value_error}\\"', '\\\\"{s_value_error}\\\\"'
             )
             with cw.indent():
                 for code_line in code_formatted.split("\n"):
                     if key_special_endline in code_line:
-                        code_line = code_line.replace(
-                            key_special_endline, "\\\\n"
-                        )
+                        code_line = code_line.replace(key_special_endline, "\\\\n")
                     cw.emit(code_line)
 
     def _get_model_fields(self, cw, model, module, f2exports):
@@ -3414,9 +3215,7 @@ _logger = logging.getLogger(__name__)"""
             )
             lst_id = lst_field_rec_name.ids + lst_field_not_name.ids
             f2exports = (
-                self.env["ir.model.fields"]
-                .browse(lst_id)
-                .with_context(lang=None)
+                self.env["ir.model.fields"].browse(lst_id).with_context(lang=None)
             )
 
         lst_field_to_write = []
@@ -3453,12 +3252,8 @@ _logger = logging.getLogger(__name__)"""
                     inherit_value = getattr(field_inherit, attr_name)
                     if actual_value != inherit_value:
                         dct_field_attr_diff[attr_name].append(inherit_value)
-                self._find_field_computed(
-                    dct_field_attr_diff, f2export, field_inherit
-                )
-                self._find_field_default(
-                    dct_field_attr_diff, f2export, field_inherit
-                )
+                self._find_field_computed(dct_field_attr_diff, f2export, field_inherit)
+                self._find_field_default(dct_field_attr_diff, f2export, field_inherit)
             (
                 lst_field_attribute,
                 has_endline,
@@ -3564,26 +3359,20 @@ _logger = logging.getLogger(__name__)"""
     def _get_default(self, field_id):
         default_value = field_id.get_default_lambda()
         if not default_value:
-            default_value = self.env[field_id.model].default_get(
-                [field_id.name]
-            )
+            default_value = self.env[field_id.model].default_get([field_id.name])
             if default_value:
                 default_value = default_value.get(field_id.name)
         if not default_value:
             default_value = False
         return default_value
 
-    def _find_field_computed(
-        self, dct_field_attr_diff, f2export, field_inherit
-    ):
+    def _find_field_computed(self, dct_field_attr_diff, f2export, field_inherit):
         inherit_compute = self._get_compute_fct(field_inherit)
         actual_compute = self._get_compute_fct(f2export)
         if inherit_compute and not actual_compute:
             dct_field_attr_diff["compute"] = inherit_compute
 
-    def _find_field_default(
-        self, dct_field_attr_diff, f2export, field_inherit
-    ):
+    def _find_field_default(self, dct_field_attr_diff, f2export, field_inherit):
         inherit_default = self._get_default(field_inherit)
         actual_default = self._get_default(f2export)
         if inherit_default != actual_default:
@@ -3611,9 +3400,7 @@ _logger = logging.getLogger(__name__)"""
         if module.template_model_name or module.template_inherit_model_name:
             lst_model = f"{module.template_model_name};{module.template_inherit_model_name}".strip(
                 ";"
-            ).split(
-                ";"
-            )
+            ).split(";")
             lst_unique_model = list(set(lst_model))
             last_extractor_view = None
             last_extractor_view_with_cg = None
@@ -3628,15 +3415,12 @@ _logger = logging.getLogger(__name__)"""
                         module, model, cg_data.view_file_sync[model]
                     )
                     # TODO no need to keep memory
-                    ExtractorController(
-                        module, model, cg_data.module_file_sync[model]
-                    )
+                    ExtractorController(module, model, cg_data.module_file_sync[model])
             if last_extractor_view_with_cg:
                 # TODO this seems an hack to extract menu, need another method
                 last_extractor_view_with_cg.parse_menu()
 
         for model in module.o2m_models:
-
             model_model = self._get_model_model(model.model)
 
             if not module.nomenclator_only:
@@ -3683,9 +3467,7 @@ _logger = logging.getLogger(__name__)"""
 
             self.set_module_css_file(module)
 
-            self._set_module_security(
-                module, l_model_rules, l_model_csv_access
-            )
+            self._set_module_security(module, l_model_rules, l_model_csv_access)
 
             self._set_static_description_file(module, application_icon)
 
@@ -3770,13 +3552,9 @@ _logger = logging.getLogger(__name__)"""
                 cw.emit("file_path = dir_path + ir_attach_id.url")
                 cw.emit("if not os.path.isfile(file_path):")
                 with cw.indent():
-                    cw.emit(
-                        """_logger.warning(f"File not exist '{file_path}'")"""
-                    )
+                    cw.emit("""_logger.warning(f"File not exist '{file_path}'")""")
                     cw.emit("return")
-                cw.emit(
-                    'datas = base64.b64encode(open(file_path, "rb").read())'
-                )
+                cw.emit('datas = base64.b64encode(open(file_path, "rb").read())')
                 cw.emit('ir_attach_id.write({"datas": datas})')
 
     def generate_writer(self, vals):
@@ -3796,15 +3574,9 @@ _logger = logging.getLogger(__name__)"""
         # TODO is it necessary? os.chdir into sync_code to be back to normal
         # os.chdir(path=path)
 
-        basename = (
-            "modules" if morethanone else modules[0].name.lower().strip()
-        )
+        basename = "modules" if morethanone else modules[0].name.lower().strip()
         vals["basename"] = basename
-        rootdir = (
-            path
-            if morethanone
-            else path + "/" + modules[0].name.lower().strip()
-        )
+        rootdir = path if morethanone else path + "/" + modules[0].name.lower().strip()
         vals["rootdir"] = rootdir
 
         lst_path_file = []
@@ -3814,9 +3586,7 @@ _logger = logging.getLogger(__name__)"""
                 cg_data = code_generator_data.start_code_generator_data(
                     self.env, module, path
                 )
-                python_controller_writer = PythonControllerWriter(
-                    module, cg_data
-                )
+                python_controller_writer = PythonControllerWriter(module, cg_data)
                 self.get_lst_file_generate(module, python_controller_writer)
 
                 if module.enable_sync_code:
