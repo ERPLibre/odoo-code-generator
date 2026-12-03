@@ -28,16 +28,6 @@ class CodeGeneratorModule(models.Model):
         default="#ffbd92",
         help="Choose your extra 1 color",
     )
-    theme_website_extra_2_color = fields.Char(
-        string="Extra 2 Color",
-        default="#ffbd92",
-        help="Choose your extra 2 color",
-    )
-    theme_website_extra_3_color = fields.Char(
-        string="Extra 3 Color",
-        default="#ffbd92",
-        help="Choose your extra 3 color",
-    )
 
     theme_website_body_color = fields.Char(
         string="Body Color", default="#fff", help="Choose your body color"

@@ -15,8 +15,6 @@
                             <field name="theme_website_primary_color" widget="color" />
                             <field name="theme_website_secondary_color" widget="color" />
                             <field name="theme_website_extra_1_color" widget="color" />
-                            <field name="theme_website_extra_2_color" widget="color" />
-                            <field name="theme_website_extra_3_color" widget="color" />
                             <field name="theme_website_body_color" widget="color" />
                             <field name="theme_website_menu_color" widget="color" />
                             <field name="theme_website_footer_color" widget="color" />

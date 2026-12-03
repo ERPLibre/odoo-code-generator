@@ -64,16 +64,6 @@ class CodeGeneratorGenerateThemeWebsiteWizard(models.TransientModel):
         default="#ffbd92",
         help="Choose your extra 1 color",
     )
-    theme_website_extra_2_color = fields.Char(
-        string="Extra 2 Color",
-        default="#ffbd92",
-        help="Choose your extra 2 color",
-    )
-    theme_website_extra_3_color = fields.Char(
-        string="Extra 3 Color",
-        default="#ffbd92",
-        help="Choose your extra 3 color",
-    )
 
     theme_website_body_color = fields.Char(
         string="Body Color", default="#fff", help="Choose your body color"
@@ -114,12 +104,6 @@ class CodeGeneratorGenerateThemeWebsiteWizard(models.TransientModel):
         )
         self.code_generator_id.theme_website_extra_1_color = (
             self.theme_website_extra_1_color
-        )
-        self.code_generator_id.theme_website_extra_2_color = (
-            self.theme_website_extra_2_color
-        )
-        self.code_generator_id.theme_website_extra_3_color = (
-            self.theme_website_extra_3_color
         )
         self.code_generator_id.theme_website_body_color = self.theme_website_body_color
         self.code_generator_id.theme_website_menu_color = self.theme_website_menu_color

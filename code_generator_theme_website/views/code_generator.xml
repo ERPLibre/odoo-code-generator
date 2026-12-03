@@ -10,8 +10,6 @@
                 <field name="theme_website_primary_color" invisible="1" />
                 <field name="theme_website_secondary_color" invisible="1" />
                 <field name="theme_website_extra_1_color" invisible="1" />
-                <field name="theme_website_extra_2_color" invisible="1" />
-                <field name="theme_website_extra_3_color" invisible="1" />
                 <field name="theme_website_body_color" invisible="1" />
                 <field name="theme_website_menu_color" invisible="1" />
                 <field name="theme_website_footer_color" invisible="1" />
@@ -41,8 +39,6 @@
 <!--          'default_theme_website_primary_color': theme_website_primary_color,-->
 <!--          'default_theme_website_secondary_color': theme_website_secondary_color,-->
 <!--          'default_theme_theme_website_extra_1_color': theme_website_extra_1_color,-->
-<!--          'default_theme_theme_website_extra_2_color': theme_website_extra_2_color,-->
-<!--          'default_theme_theme_website_extra_3_color': theme_website_extra_3_color,-->
 <!--          'default_theme_website_body_color': theme_website_body_color,-->
 <!--          'default_theme_website_footer_color': theme_website_footer_color,-->
 <!--          'default_theme_website_menu_color': theme_website_menu_color,-->

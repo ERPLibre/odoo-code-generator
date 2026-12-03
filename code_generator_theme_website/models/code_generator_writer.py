@@ -115,7 +115,9 @@ class CodeGeneratorWriter(models.Model):
         # primary_variables.scss files
         # A palette is a map of named colors o-color-1 to o-color-5 that
         # extends $o-color-palettes; the website values preset selects it,
-        # and $o-selected-color-palettes-names lists it in the editor
+        # and $o-selected-color-palettes-names lists it in the editor. Its
+        # menu-custom and footer-custom keys, defined by website's
+        # $o-base-color-palette, color the header and the footer.
         palette_name = f"{module.name}-1"
         cw = CodeWriter()
         file_path = os.path.join(cg_data.css_path, "primary_variables.scss")
@@ -145,6 +147,8 @@ class CodeGeneratorWriter(models.Model):
                 cw.emit(f"'o-color-3': {module.theme_website_extra_1_color},")
                 cw.emit(f"'o-color-4': {module.theme_website_body_color},")
                 cw.emit(f"'o-color-5': {module.theme_website_text_color},")
+                cw.emit(f"'menu-custom': {module.theme_website_menu_color},")
+                cw.emit(f"'footer-custom': {module.theme_website_footer_color},")
             cw.emit("),")
         cw.emit("));")
         cw.emit()
