@@ -342,8 +342,9 @@ class ExtractorModuleFile:
                 i_lineno = item.lineno
                 if type(item) is ast.Constant:
                     if type(item.value) is str and "\n" in item.value:
-                        # -1 to ignore last \n
-                        i_lineno = item.lineno - item.value.count("\n")
+                        # Since Python 3.8, lineno is the first line of a
+                        # multiline string, not its last one
+                        i_lineno = item.lineno
                     elif lst_line[i_lineno - 1][-3:] == '"""':
                         i_lineno = self._get_nb_line_multiple_string(
                             item, lst_line, i_lineno, extra_size=6
@@ -421,6 +422,16 @@ class ExtractorModuleFile:
                         f"From get recursive '{attr}' unknown type"
                         f" {type(lst_attr_item)}."
                     )
+
+    @staticmethod
+    def _get_first_lineno(node):
+        """First source line of ``node``: its first decorator when it has
+        one, since Python 3.8 gives a decorated definition the lineno of
+        its def or class line."""
+        return min(
+            [node.lineno]
+            + [decorator.lineno for decorator in getattr(node, "decorator_list", [])]
+        )
 
     def _get_min_max_no_line(self, node, lst_line):
         # hint node.name == ""
@@ -583,9 +594,9 @@ class ExtractorModuleFile:
                     # Ignore this no_line_max, bug some times.
                     no_line_min = min(min([a.lineno for a in node.body]), no_line_min)
                     if next_node:
-                        no_line_max = next_node.lineno - 1
+                        no_line_max = self._get_first_lineno(next_node) - 1
                     elif self.next_model_ast:
-                        no_line_max = self.next_model_ast.lineno - 1
+                        no_line_max = self._get_first_lineno(self.next_model_ast) - 1
                     else:
                         # TODO this will bug with multiple class
                         # This can be broken when finish by multiple line with not ast char like ')'
