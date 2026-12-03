@@ -281,7 +281,7 @@ class CodeGeneratorWriter(models.Model):
                 str_id = model_data_id.name
             else:
                 str_id = f"ir_cron_{module.name}_{i}"
-            record_xml = E.record({"model": "ir.cron", "id": str_id}, *lst_field)
+            record_xml = E.record({"id": str_id, "model": "ir.cron"}, *lst_field)
             lst_record_xml.append(record_xml)
 
         # TODO need to separate noupdate cron_id to no noupdate, different group
