@@ -468,11 +468,14 @@ class CodeGeneratorWriter(models.Model):
         )
         lst_template_xml.append(template_xml)
 
-        # snippet
+        # snippet: a building block of the structure panel, which shows
+        # only the blocks that carry a group
         lst_link = [
             E.t(
                 {
                     "t-snippet": f"{module.name}.s_{module.name}",
+                    "string": "Leaflet",
+                    "group": "content",
                     "t-thumbnail": (f"/{module.name}/static/description/icon.png"),
                 }
             ),
@@ -481,8 +484,8 @@ class CodeGeneratorWriter(models.Model):
         lst_xpath = [
             E.xpath(
                 {
-                    "expr": ("//div[@id='snippet_feature']//t[@t-snippet][last()]"),
-                    "position": "after",
+                    "expr": "//snippets[@id='snippet_structure']",
+                    "position": "inside",
                 },
                 *lst_link,
             ),
