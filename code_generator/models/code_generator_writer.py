@@ -467,9 +467,10 @@ class CodeGeneratorWriter(models.Model):
                 )
                 with open(icon_path, "rb") as file:
                     content = file.read()
-            if hasattr(module, "template_module_id") and hasattr(
-                module.template_module_id, "icon_image"
-            ):
+            # Only a template generator, whose template module has an icon,
+            # overlays the two; an empty template_module_id reads a falsy
+            # icon_image, so every other module writes its own icon below
+            if module.template_module_id.icon_image:
                 if not icon_path:
                     _logger.error("Icon path is empty.")
                     return ""
@@ -479,46 +480,40 @@ class CodeGeneratorWriter(models.Model):
                 # It's a template generator
                 minimal_size_width = 350
                 # Add logo in small corner
-                if module.template_module_id.icon_image:
-                    logo = Image.open(
-                        io.BytesIO(
-                            base64.b64decode(module.template_module_id.icon_image)
-                        )
-                    )
-                    icon = Image.open(icon_path)
-                    # Change original size for better quality
-                    if logo.width < minimal_size_width:
-                        new_h = int(logo.height / logo.width * minimal_size_width)
-                        new_w = minimal_size_width
-                        logo = logo.resize((new_w, new_h), Image.Resampling.LANCZOS)
-                    ratio = 0.3
-                    w = int(logo.width * ratio)
-                    if icon.width != icon.height:
-                        h = int(logo.height / logo.width * w)
-                    else:
-                        h = w
-                    size = w, h
-                    icon.thumbnail(size, Image.Resampling.LANCZOS)
-                    x = logo.width - w
-                    logo.paste(icon, (x, 0))
-                    img_byte_arr = io.BytesIO()
-                    logo.save(img_byte_arr, format="PNG")
-                    img_byte_arr = img_byte_arr.getvalue()
+                logo = Image.open(
+                    io.BytesIO(base64.b64decode(module.template_module_id.icon_image))
+                )
+                icon = Image.open(icon_path)
+                # Change original size for better quality
+                if logo.width < minimal_size_width:
+                    new_h = int(logo.height / logo.width * minimal_size_width)
+                    new_w = minimal_size_width
+                    logo = logo.resize((new_w, new_h), Image.Resampling.LANCZOS)
+                ratio = 0.3
+                w = int(logo.width * ratio)
+                if icon.width != icon.height:
+                    h = int(logo.height / logo.width * w)
+                else:
+                    h = w
+                size = w, h
+                icon.thumbnail(size, Image.Resampling.LANCZOS)
+                x = logo.width - w
+                logo.paste(icon, (x, 0))
+                img_byte_arr = io.BytesIO()
+                logo.save(img_byte_arr, format="PNG")
+                img_byte_arr = img_byte_arr.getvalue()
 
-                    # image = base64.b64decode(module.template_module_id.icon_image)
-                    cg_data.write_file_binary(
-                        static_description_icon_path, img_byte_arr
-                    )
-                    module.icon_real_image = base64.b64encode(img_byte_arr)
-                if module.template_module_id.icon_image:
-                    code_generator_image = base64.b64decode(
-                        module.template_module_id.icon_image
-                    )
-                    module.icon_child_image = module.template_module_id.icon_image
-                    cg_data.write_file_binary(
-                        static_description_icon_code_generator_path,
-                        code_generator_image,
-                    )
+                # image = base64.b64decode(module.template_module_id.icon_image)
+                cg_data.write_file_binary(static_description_icon_path, img_byte_arr)
+                module.icon_real_image = base64.b64encode(img_byte_arr)
+                code_generator_image = base64.b64decode(
+                    module.template_module_id.icon_image
+                )
+                module.icon_child_image = module.template_module_id.icon_image
+                cg_data.write_file_binary(
+                    static_description_icon_code_generator_path,
+                    code_generator_image,
+                )
             else:
                 cg_data.write_file_binary(static_description_icon_path, content)
                 module.icon_real_image = base64.b64encode(content)
