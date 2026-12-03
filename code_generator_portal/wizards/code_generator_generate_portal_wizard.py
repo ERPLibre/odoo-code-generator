@@ -7,6 +7,7 @@ from collections import OrderedDict
 
 from lxml import etree as ET
 from lxml.builder import E
+
 from odoo import _, api, fields, models
 from odoo.models import MAGIC_COLUMNS
 
@@ -90,9 +91,7 @@ class CodeGeneratorGeneratePortalWizard(models.TransientModel):
     )
 
     def button_generate_views(self):
-        status = super(
-            CodeGeneratorGeneratePortalWizard, self
-        ).button_generate_views()
+        status = super(CodeGeneratorGeneratePortalWizard, self).button_generate_views()
         if not status or (
             not self.enable_generate_all and not self.enable_generate_portal
         ):
@@ -109,25 +108,13 @@ class CodeGeneratorGeneratePortalWizard(models.TransientModel):
             if self.code_generator_id.selected_model_portal_ids
             else self.code_generator_id.o2m_models
         )
-        self.generate_portal_menu_entry(
-            o2m_models, self.code_generator_id.name
-        )
-        self.generate_portal_home_entry(
-            o2m_models, self.code_generator_id.name
-        )
-        self.generate_portal_list_model(
-            o2m_models, self.code_generator_id.name
-        )
-        self.generate_portal_form_model(
-            o2m_models, self.code_generator_id.name
-        )
+        self.generate_portal_menu_entry(o2m_models, self.code_generator_id.name)
+        self.generate_portal_home_entry(o2m_models, self.code_generator_id.name)
+        self.generate_portal_list_model(o2m_models, self.code_generator_id.name)
+        self.generate_portal_form_model(o2m_models, self.code_generator_id.name)
         if self.portal_enable_create:
-            self.generate_portal_create_model(
-                o2m_models, self.code_generator_id.name
-            )
-            self.generate_portal_assets(
-                o2m_models, self.code_generator_id.name
-            )
+            self.generate_portal_create_model(o2m_models, self.code_generator_id.name)
+            self.generate_portal_assets(o2m_models, self.code_generator_id.name)
 
         o2m_models.add_model_inherit("portal.mixin")
 
@@ -240,8 +227,7 @@ for {var_name} in self:
                     f" {_fmt_underscores(model.model)}"
                 )
                 t_if_condition += (
-                    " or page_name =="
-                    f" 'create_{_fmt_underscores(model.model)}'"
+                    " or page_name ==" f" 'create_{_fmt_underscores(model.model)}'"
                 )
             else:
                 page_name_condition = (
@@ -281,13 +267,7 @@ for {var_name} in self:
                     "class": "breadcrumb-item active",
                 },
                 # <t t-esc="project.name"/>
-                E.t(
-                    {
-                        "t-esc": (
-                            f"{_fmt_underscores(model.model)}.{model.rec_name}"
-                        )
-                    }
-                ),
+                E.t({"t-esc": (f"{_fmt_underscores(model.model)}.{model.rec_name}")}),
             )
             lst_menu_xml.append(menu_xml)
 
@@ -451,9 +431,7 @@ for {var_name} in self:
                     E.form(
                         {
                             "method": "POST",
-                            "t-attf-action": (
-                                f"/new/{_fmt_underscores(model.model)}"
-                            ),
+                            "t-attf-action": (f"/new/{_fmt_underscores(model.model)}"),
                         },
                         # <button name="create_new_ticket" type="action" class="btn btn-primary" groups="base.group_portal" style="float: right; margin-right: 5px;">New Ticket</button>
                         E.button(
@@ -501,9 +479,7 @@ for {var_name} in self:
                         # <tr t-as="project" t-foreach="projects">
                         E.tr(
                             {
-                                "t-foreach": (
-                                    f"{_fmt_underscores(model.model)}s"
-                                ),
+                                "t-foreach": (f"{_fmt_underscores(model.model)}s"),
                                 "t-as": _fmt_underscores(model.model),
                             },
                             # <td>
@@ -659,9 +635,7 @@ for {var_name} in self:
                         except Exception as e:
                             print(e)
 
-                str_field_data = (
-                    f"{_fmt_underscores(model.model)}.{field.name}"
-                )
+                str_field_data = f"{_fmt_underscores(model.model)}.{field.name}"
                 if field.ttype == "one2many":
                     if field.force_widget:
                         _logger.warning(
@@ -676,9 +650,9 @@ for {var_name} in self:
                     )
                     for no_id, field_id in enumerate(lst_field_to_compute):
                         if field_id.relation:
-                            related_field_id_data_model = self.env[
-                                "ir.model"
-                            ].search([("model", "=", field_id.relation)])
+                            related_field_id_data_model = self.env["ir.model"].search(
+                                [("model", "=", field_id.relation)]
+                            )
                         else:
                             related_field_id_data_model = None
 
@@ -706,14 +680,10 @@ for {var_name} in self:
                                 }
                             )
                         elif field_id.ttype in ("many2many", "one2many"):
-                            var_rec_name = self.env[
-                                field_id.relation
-                            ]._rec_name
+                            var_rec_name = self.env[field_id.relation]._rec_name
                             # TODO can be in conflict, if a field_id.name is item, or field_id.name[3:] exist
                             sub_name_var = (
-                                field_id.name[:3]
-                                if len(field_id.name) > 3
-                                else "item"
+                                field_id.name[:3] if len(field_id.name) > 3 else "item"
                             )
 
                             field_id_value_xml = E.t(
@@ -724,9 +694,7 @@ for {var_name} in self:
                                 E.a(
                                     {
                                         "t-attf-href": f"/my/{_fmt_underscores(field_id.relation)}/#{{{sub_name_var}.id}}",
-                                        "t-field": (
-                                            f"{sub_name_var}.{var_rec_name}"
-                                        ),
+                                        "t-field": (f"{sub_name_var}.{var_rec_name}"),
                                     },
                                 ),
                                 E.br({"t-if": f"not {sub_name_var}_last"}),
@@ -745,9 +713,7 @@ for {var_name} in self:
                                         "t-if": field_id_value_name,
                                         "t-att-src": f"image_data_uri({field_id_value_name})",
                                         "alt": field_id.name,
-                                        "class": (
-                                            "img img-fluid d-block mx-auto"
-                                        ),
+                                        "class": ("img img-fluid d-block mx-auto"),
                                     }
                                 )
                             elif field_id.force_widget == "link_button":
@@ -783,9 +749,7 @@ for {var_name} in self:
                             )
 
                         if field_id_value_xml is None:
-                            _logger.warning(
-                                f"Not supported, field {field_id.name}"
-                            )
+                            _logger.warning(f"Not supported, field {field_id.name}")
                         else:
                             column_xml = E.th({}, field_id.field_description)
                             lst_field_name_xml.append(column_xml)
@@ -827,9 +791,7 @@ for {var_name} in self:
                 elif field.ttype == "many2many":
                     var_rec_name = self.env[field.relation]._rec_name
                     # TODO can be in conflict, if a field.name is item, or field.name[3:] exist
-                    sub_name_var = (
-                        field.name[:3] if len(field.name) > 3 else "item"
-                    )
+                    sub_name_var = field.name[:3] if len(field.name) > 3 else "item"
 
                     xml_field_data = E.t(
                         {
@@ -865,9 +827,7 @@ for {var_name} in self:
                             xml_field_data = E.img(
                                 {
                                     "t-if": str_field_data,
-                                    "t-att-src": (
-                                        f"image_data_uri({str_field_data})"
-                                    ),
+                                    "t-att-src": (f"image_data_uri({str_field_data})"),
                                     "alt": field.name,
                                     "class": "img img-fluid d-block mx-auto",
                                 }
@@ -916,9 +876,7 @@ for {var_name} in self:
             if model.enable_activity:
                 msg_xml = E.div(
                     {"class": "mt32"},
-                    E.h4(
-                        {}, E.strong({}, "Message and communication history")
-                    ),
+                    E.h4({}, E.strong({}, "Message and communication history")),
                     E.t(
                         {"t-call": "portal.message_thread"},
                         E.t(
@@ -1180,13 +1138,9 @@ for {var_name} in self:
                     }
 
                     if field_id.name in lst_data_field_name:
-                        dct_sub_item["t-attf-value"] = (
-                            "#{" + field_id.name + "}"
-                        )
+                        dct_sub_item["t-attf-value"] = "#{" + field_id.name + "}"
                     else:
-                        dct_sub_item["t-att-value"] = (
-                            f"default_{field_id.name}"
-                        )
+                        dct_sub_item["t-att-value"] = f"default_{field_id.name}"
 
                     if field_id.required:
                         dct_sub_item["required"] = "True"
@@ -1213,9 +1167,7 @@ for {var_name} in self:
                     if field_id.readonly:
                         dct_sub_item["readonly"] = "True"
 
-                    sub_item = E.textarea(
-                        dct_sub_item, E.t({"t-esc": default_value})
-                    )
+                    sub_item = E.textarea(dct_sub_item, E.t({"t-esc": default_value}))
                     str_to_replace = ET.tostring(sub_item)
                     # Don't format textarea, because it's added space in value
                     str_uuid = str(uuid.uuid4())
@@ -1266,9 +1218,7 @@ for {var_name} in self:
                                         f" {sub_name_var}.id"
                                     ),
                                 },
-                                E.t(
-                                    {"t-esc": f"{sub_name_var}.{var_rec_name}"}
-                                ),
+                                E.t({"t-esc": f"{sub_name_var}.{var_rec_name}"}),
                             ),
                         ),
                     )
@@ -1313,9 +1263,7 @@ for {var_name} in self:
                                     f" {sub_name_var}.{var_rec_name} + '_' +"
                                     f" str({sub_name_var}_index)"
                                 ),
-                                "t-att-string": (
-                                    f"{sub_name_var}.{var_rec_name}"
-                                ),
+                                "t-att-string": (f"{sub_name_var}.{var_rec_name}"),
                             },
                             E.t({"t-esc": f"{sub_name_var}.{var_rec_name}"}),
                         ),
@@ -1356,8 +1304,7 @@ for {var_name} in self:
                                 "t-foreach": field_id.name,
                                 "t-as": sub_name_var,
                                 "t-att-selected": (
-                                    f"default_{field_id.name} =="
-                                    f" {sub_name_var}[0]"
+                                    f"default_{field_id.name} ==" f" {sub_name_var}[0]"
                                 ),
                             },
                             E.option(
@@ -1377,13 +1324,9 @@ for {var_name} in self:
                     }
 
                     if field_id.name in lst_data_field_name:
-                        dct_sub_item["t-attf-value"] = (
-                            "#{" + field_id.name + "}"
-                        )
+                        dct_sub_item["t-attf-value"] = "#{" + field_id.name + "}"
                     else:
-                        dct_sub_item["t-att-value"] = (
-                            f"default_{field_id.name}"
-                        )
+                        dct_sub_item["t-att-value"] = f"default_{field_id.name}"
 
                     if field_id.required:
                         dct_sub_item["required"] = "True"
@@ -1398,8 +1341,7 @@ for {var_name} in self:
                     and field_id.ttype in ("float",)
                 ):
                     str_class = (
-                        "form-control datetimepicker-input"
-                        " o_website_form_input"
+                        "form-control datetimepicker-input" " o_website_form_input"
                     )
                     if field_id.ttype == "date":
                         str_class += f" o_website_form_date"
@@ -1478,11 +1420,7 @@ for {var_name} in self:
             item_xml = E.div(
                 {"class": "form-group"},
                 E.div(
-                    {
-                        "class": (
-                            "col-md-offset-3 col-sm-offset-4 col-sm-8 col-md-7"
-                        )
-                    },
+                    {"class": ("col-md-offset-3 col-sm-offset-4 col-sm-8 col-md-7")},
                     E.button(
                         {"class": "btn btn-primary btn-lg"},
                         f"Submit {_fmt_title(model_id.model)}",
@@ -1493,9 +1431,7 @@ for {var_name} in self:
 
             form_xml = E.form(
                 {
-                    "action": (
-                        f"/submitted/{model_id.name.lower().replace(' ', '_')}"
-                    ),
+                    "action": (f"/submitted/{model_id.name.lower().replace(' ', '_')}"),
                     "method": "POST",
                     "class": "form-horizontal mt32",
                     "enctype": "multipart/form-data",
@@ -1578,9 +1514,7 @@ for {var_name} in self:
             # group_id = self.env['res.groups'].search([('name', '=', 'Code Generator / Manager')])
             # group_id = self.env['res.groups'].search([('name', '=', 'Internal User')])
             lang = "en_US"
-            group_id = self.env.ref("base.group_portal").with_context(
-                lang=lang
-            )
+            group_id = self.env.ref("base.group_portal").with_context(lang=lang)
             model_name = model_created.model
             model_name_str = model_name.replace(".", "_")
             v = {

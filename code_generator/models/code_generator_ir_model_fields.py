@@ -29,8 +29,7 @@ class CodeGeneratorIrModelFields(models.Model):
     comment_before = fields.Char(
         string="Comment before field",
         help=(
-            "Will show comment before writing field in python. Support"
-            " multiline."
+            "Will show comment before writing field in python. Support" " multiline."
         ),
     )
 
@@ -48,8 +47,7 @@ class CodeGeneratorIrModelFields(models.Model):
     is_show_whitelist_model_inherit = fields.Boolean(
         string="Show in whitelist model inherit",
         help=(
-            "If a field in model is in whitelist, will be show in generated"
-            " model."
+            "If a field in model is in whitelist, will be show in generated" " model."
         ),
     )
 

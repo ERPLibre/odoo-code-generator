@@ -60,8 +60,7 @@ class ExtractorModuleFile:
             else:
                 last_i = -1
         _logger.info(
-            f"Detect {len(self.lst_comment)} comment in file"
-            f" {self.py_filename}"
+            f"Detect {len(self.lst_comment)} comment in file" f" {self.py_filename}"
         )
 
     def extract(self):
@@ -115,9 +114,7 @@ class ExtractorModuleFile:
             #         " parent_node is type ast.Call."
             #     )
         elif ast_obj_type is ast.List:
-            result = [
-                self._fill_search_field(a, var_name) for a in ast_obj.elts
-            ]
+            result = [self._fill_search_field(a, var_name) for a in ast_obj.elts]
         elif ast_obj_type is ast.Dict:
             result = {
                 self._fill_search_field(k, var_name): self._fill_search_field(
@@ -126,9 +123,7 @@ class ExtractorModuleFile:
                 for (i, k) in enumerate(ast_obj.keys)
             }
         elif ast_obj_type is ast.Tuple:
-            result = tuple(
-                [self._fill_search_field(a, var_name) for a in ast_obj.elts]
-            )
+            result = tuple([self._fill_search_field(a, var_name) for a in ast_obj.elts])
         else:
             _logger.warning(
                 f"Cannot support keyword of variable {var_name} type"
@@ -162,12 +157,9 @@ class ExtractorModuleFile:
                     # Waste to stock None value
                     if value is not None:
                         d[keyword.arg] = value
-                if (
-                    self.view_file_sync_model
-                    and self.view_file_sync_model.module_attr
-                ):
-                    dct_module_attr = (
-                        self.view_file_sync_model.module_attr.get(self.model)
+                if self.view_file_sync_model and self.view_file_sync_model.module_attr:
+                    dct_module_attr = self.view_file_sync_model.module_attr.get(
+                        self.model
                     )
                     if dct_module_attr:
                         dct_field_module_attr = dct_module_attr.get(var_name)
@@ -198,9 +190,7 @@ class ExtractorModuleFile:
         for var_name_to_delete in lst_var_name_to_delete:
             del dct_field[var_name_to_delete]
 
-    def _detect_comment_for_field(
-        self, d, node, class_line, is_last_item_of_class
-    ):
+    def _detect_comment_for_field(self, d, node, class_line, is_last_item_of_class):
         # d id dict of field
         # node is ast of field
         # class_line is int, ignore comment before, because comment is outside class
@@ -222,8 +212,7 @@ class ExtractorModuleFile:
         if is_last_item_of_class:
             lst_comment = list(
                 filter(
-                    lambda x: x.get("use") is False
-                    and x.get("line") > node.lineno,
+                    lambda x: x.get("use") is False and x.get("line") > node.lineno,
                     self.lst_comment,
                 )
             )
@@ -241,9 +230,7 @@ class ExtractorModuleFile:
             if type(dec) is ast.Attribute:
                 v = f"@{dec.value.id}.{dec.attr}"
             elif type(dec) is ast.Call:
-                args = [
-                    f'\\"{self._fill_search_field(a)}\\"' for a in dec.args
-                ]
+                args = [f'\\"{self._fill_search_field(a)}\\"' for a in dec.args]
                 str_arg = ", ".join(args)
                 v = f"@{dec.func.value.id}.{dec.func.attr}({str_arg})"
             elif type(dec) is ast.Name:
@@ -327,9 +314,7 @@ class ExtractorModuleFile:
                 str_args += self._write_exact_argument(value)
         return str_args
 
-    def _get_nb_line_multiple_string(
-        self, item, lst_line, i_lineno, extra_size=2
-    ):
+    def _get_nb_line_multiple_string(self, item, lst_line, i_lineno, extra_size=2):
         str_size = len(item.value)
         line_size = len(lst_line[i_lineno - 1].strip())
         if line_size != str_size + extra_size:
@@ -398,9 +383,7 @@ class ExtractorModuleFile:
             if type(lst_attr_item) is list:
                 for attr_item in lst_attr_item:
                     if attr_item:
-                        self._get_recursive_lineno(
-                            attr_item, set_lineno, lst_line
-                        )
+                        self._get_recursive_lineno(attr_item, set_lineno, lst_line)
             elif type(lst_attr_item) in (
                 ast.Compare,
                 ast.Call,
@@ -428,9 +411,7 @@ class ExtractorModuleFile:
             else:
                 # TODO robot study me by updating ast
                 try:
-                    self._get_recursive_lineno(
-                        lst_attr_item, set_lineno, lst_line
-                    )
+                    self._get_recursive_lineno(lst_attr_item, set_lineno, lst_line)
                     _logger.warning(
                         f"From get recursive '{attr}' unknown type, add type"
                         f" '{type(lst_attr_item)}'"
@@ -504,9 +485,7 @@ class ExtractorModuleFile:
         if self.class_model_ast.bases:
             for ast_base in self.class_model_ast.bases:
                 inherit_model_str = self._fill_search_field(ast_base)
-                has_transient_model = (
-                    inherit_model_str == "models.TransientModel"
-                )
+                has_transient_model = inherit_model_str == "models.TransientModel"
 
     def search_method(self):
         use_astor = False
@@ -544,9 +523,7 @@ class ExtractorModuleFile:
                             self.model_id.add_model_inherit(model_id)
                     elif node.targets[0].id == "_sql_constraints":
                         lst_value = self._fill_search_field(node.value)
-                        constraint_ids = self.module.env[
-                            "ir.model.constraint"
-                        ].search(
+                        constraint_ids = self.module.env["ir.model.constraint"].search(
                             [
                                 (
                                     "module",
@@ -575,9 +552,7 @@ class ExtractorModuleFile:
                 d = {}
                 if use_astor:
                     # This technique is not working perfectly, it removes comments
-                    codes = "".join(
-                        [ast.unparse(a) for a in node.body]
-                    ).strip()
+                    codes = "".join([ast.unparse(a) for a in node.body]).strip()
                     if codes.endswith("'"):
                         codes += "\n"
 
@@ -595,9 +570,7 @@ class ExtractorModuleFile:
                     if node.returns:
                         d["returns"] = node.returns.id
                     if node.decorator_list:
-                        str_decorator = self._extract_decorator(
-                            node.decorator_list
-                        )
+                        str_decorator = self._extract_decorator(node.decorator_list)
                         d["decorator"] = str_decorator
                     no_line_min, no_line_max = self._get_min_max_no_line(
                         node, self.lst_line
@@ -608,9 +581,7 @@ class ExtractorModuleFile:
                     )
                     # TODO why calculate max if patch this with next node min?
                     # Ignore this no_line_max, bug some times.
-                    no_line_min = min(
-                        min([a.lineno for a in node.body]), no_line_min
-                    )
+                    no_line_min = min(min([a.lineno for a in node.body]), no_line_min)
                     if next_node:
                         no_line_max = next_node.lineno - 1
                     elif self.next_model_ast:

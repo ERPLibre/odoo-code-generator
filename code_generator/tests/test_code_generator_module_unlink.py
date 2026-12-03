@@ -30,9 +30,7 @@ class TestCodeGeneratorModuleUnlink(CodeGeneratorCase):
         )
         owned_model = generator.add_update_model(
             "x_test_cg_fix_unlink.item",
-            dct_field={
-                "x_name": {"ttype": "char", "field_description": "Name"}
-            },
+            dct_field={"x_name": {"ttype": "char", "field_description": "Name"}},
         )
         self.assertEqual(partner_model.m2o_module, generator)
         self.assertEqual(owned_model.m2o_module, generator)
@@ -41,8 +39,6 @@ class TestCodeGeneratorModuleUnlink(CodeGeneratorCase):
 
         self.assertTrue(partner_model.exists())
         self.assertFalse(partner_model.m2o_module)
-        self.assertEqual(
-            self.env["ir.model"]._get_id("res.partner"), partner_model.id
-        )
+        self.assertEqual(self.env["ir.model"]._get_id("res.partner"), partner_model.id)
         self.assertFalse(owned_model.exists())
         self.assertNotIn("x_test_cg_fix_unlink.item", self.env.registry)

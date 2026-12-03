@@ -51,9 +51,7 @@ class CodeGeneratorDbColumn(models.Model):
         help="Column description, be converted to field description.",
     )
 
-    new_description = fields.Char(
-        help="Rename the field description this value."
-    )
+    new_description = fields.Char(help="Rename the field description this value.")
 
     field_description = fields.Char(
         help="Field description, use new_description or description.",
@@ -428,9 +426,7 @@ class CodeGeneratorDbColumn(models.Model):
             )
             return
         elif not column_id:
-            _logger.error(
-                f"Cannot column {column_name} from table {table_name}."
-            )
+            _logger.error(f"Cannot column {column_name} from table {table_name}.")
             return
         if new_field_name:
             column_id.new_name = new_field_name
@@ -441,9 +437,7 @@ class CodeGeneratorDbColumn(models.Model):
         if new_default_value:
             column_id.new_default_value = new_default_value
         if selection_migration_start_at:
-            column_id.selection_migration_start_at = (
-                selection_migration_start_at
-            )
+            column_id.selection_migration_start_at = selection_migration_start_at
         if new_selection:
             column_id.new_selection = new_selection.replace("\n", "")
         if new_help:
@@ -466,45 +460,25 @@ class CodeGeneratorDbColumn(models.Model):
         if is_hide_blacklist_form_view:
             column_id.is_hide_blacklist_form_view = is_hide_blacklist_form_view
         if is_show_whitelist_kanban_view:
-            column_id.is_show_whitelist_kanban_view = (
-                is_show_whitelist_kanban_view
-            )
+            column_id.is_show_whitelist_kanban_view = is_show_whitelist_kanban_view
         if is_hide_blacklist_kanban_view:
-            column_id.is_hide_blacklist_kanban_view = (
-                is_hide_blacklist_kanban_view
-            )
+            column_id.is_hide_blacklist_kanban_view = is_hide_blacklist_kanban_view
         if is_show_whitelist_search_view:
-            column_id.is_show_whitelist_search_view = (
-                is_show_whitelist_search_view
-            )
+            column_id.is_show_whitelist_search_view = is_show_whitelist_search_view
         if is_hide_blacklist_search_view:
-            column_id.is_hide_blacklist_search_view = (
-                is_hide_blacklist_search_view
-            )
+            column_id.is_hide_blacklist_search_view = is_hide_blacklist_search_view
         if is_show_whitelist_pivot_view:
-            column_id.is_show_whitelist_pivot_view = (
-                is_show_whitelist_pivot_view
-            )
+            column_id.is_show_whitelist_pivot_view = is_show_whitelist_pivot_view
         if is_hide_blacklist_pivot_view:
-            column_id.is_hide_blacklist_pivot_view = (
-                is_hide_blacklist_pivot_view
-            )
+            column_id.is_hide_blacklist_pivot_view = is_hide_blacklist_pivot_view
         if is_show_whitelist_graph_view:
-            column_id.is_show_whitelist_graph_view = (
-                is_show_whitelist_graph_view
-            )
+            column_id.is_show_whitelist_graph_view = is_show_whitelist_graph_view
         if is_hide_blacklist_graph_view:
-            column_id.is_hide_blacklist_graph_view = (
-                is_hide_blacklist_graph_view
-            )
+            column_id.is_hide_blacklist_graph_view = is_hide_blacklist_graph_view
         if is_show_whitelist_calendar_view:
-            column_id.is_show_whitelist_calendar_view = (
-                is_show_whitelist_calendar_view
-            )
+            column_id.is_show_whitelist_calendar_view = is_show_whitelist_calendar_view
         if is_hide_blacklist_calendar_view:
-            column_id.is_hide_blacklist_calendar_view = (
-                is_hide_blacklist_calendar_view
-            )
+            column_id.is_hide_blacklist_calendar_view = is_hide_blacklist_calendar_view
         if is_date_start_view:
             column_id.is_date_start_view = is_date_start_view
         if is_date_end_view:

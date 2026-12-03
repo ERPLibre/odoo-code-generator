@@ -5,7 +5,9 @@ import os
 
 from lxml import etree as ET
 from lxml.builder import E
+
 from odoo import api, fields, models
+
 from odoo.addons.code_generator import code_generator_data
 
 BREAK_LINE_OFF = "\n"
@@ -56,9 +58,7 @@ class CodeGeneratorWriter(models.Model):
         )
         if module.template_module_id and act_server_ids:
             for act_server_id in act_server_ids:
-                var_model_id = (
-                    f"model_{act_server_id.model_name.replace('.', '_')}"
-                )
+                var_model_id = f"model_{act_server_id.model_name.replace('.', '_')}"
                 ir_cron_ids = self.env["ir.cron"].search(
                     [("ir_actions_server_id", "=", act_server_id.id)]
                 )
@@ -253,14 +253,10 @@ class CodeGeneratorWriter(models.Model):
             # nextcall follows interval_type, the order of Odoo's own data.
             if ir_cron_id.nextcall_template:
                 nextcall_field = ir_cron_id.nextcall_template
-                lst_field.append(
-                    E.field({"name": "nextcall", "eval": nextcall_field})
-                )
+                lst_field.append(E.field({"name": "nextcall", "eval": nextcall_field}))
             elif not ir_cron_id.ignore_threshold_time_upper:
                 nextcall_field = self._process_nextcall(ir_cron_id)
-                lst_field.append(
-                    E.field({"name": "nextcall", "eval": nextcall_field})
-                )
+                lst_field.append(E.field({"name": "nextcall", "eval": nextcall_field}))
             lst_field += [
                 E.field({"name": "model_id", "ref": model_id_name}),
                 E.field({"name": "state"}, ir_cron_id.state),
@@ -285,9 +281,7 @@ class CodeGeneratorWriter(models.Model):
                 str_id = model_data_id.name
             else:
                 str_id = f"ir_cron_{module.name}_{i}"
-            record_xml = E.record(
-                {"model": "ir.cron", "id": str_id}, *lst_field
-            )
+            record_xml = E.record({"model": "ir.cron", "id": str_id}, *lst_field)
             lst_record_xml.append(record_xml)
 
         # TODO need to separate noupdate cron_id to no noupdate, different group
@@ -309,37 +303,25 @@ class CodeGeneratorWriter(models.Model):
         if ir_cron_id.interval_type == "months":
             str_timedelta = f"relativedelta({ir_cron_id.interval_type}={ir_cron_id.interval_number})"
         else:
-            str_timedelta = f"timedelta({ir_cron_id.interval_type}={ir_cron_id.interval_number})"
+            str_timedelta = (
+                f"timedelta({ir_cron_id.interval_type}={ir_cron_id.interval_number})"
+            )
         if not ir_cron_id.force_use_datetime_installation:
             if ir_cron_id.interval_type == "months":
                 # Check if per years
                 if not ir_cron_id.interval_number % 12:
-                    timestamp = (
-                        f"%Y-{ir_cron_id.nextcall.strftime('%m-%d %H:%M:%S')}"
-                    )
+                    timestamp = f"%Y-{ir_cron_id.nextcall.strftime('%m-%d %H:%M:%S')}"
                 else:
-                    timestamp = (
-                        f"%Y-%m-{ir_cron_id.nextcall.strftime('%d %H:%M:%S')}"
-                    )
+                    timestamp = f"%Y-%m-{ir_cron_id.nextcall.strftime('%d %H:%M:%S')}"
             elif ir_cron_id.interval_type == "weeks":
-                timestamp = (
-                    f"%Y-%m-%d {ir_cron_id.nextcall.strftime('%H:%M:%S')}"
-                )
+                timestamp = f"%Y-%m-%d {ir_cron_id.nextcall.strftime('%H:%M:%S')}"
             elif ir_cron_id.interval_type == "days":
-                timestamp = (
-                    f"%Y-%m-%d {ir_cron_id.nextcall.strftime('%H:%M:%S')}"
-                )
+                timestamp = f"%Y-%m-%d {ir_cron_id.nextcall.strftime('%H:%M:%S')}"
             elif ir_cron_id.interval_type == "hours":
-                timestamp = (
-                    f"%Y-%m-%d %H:{ir_cron_id.nextcall.strftime('%M:%S')}"
-                )
+                timestamp = f"%Y-%m-%d %H:{ir_cron_id.nextcall.strftime('%M:%S')}"
             elif ir_cron_id.interval_type == "minutes":
-                timestamp = (
-                    f"%Y-%m-%d %H:%M:{ir_cron_id.nextcall.strftime('%S')}"
-                )
+                timestamp = f"%Y-%m-%d %H:%M:{ir_cron_id.nextcall.strftime('%S')}"
         else:
             timestamp = "%Y-%m-%d %H:%M:%S"
-        nextcall_field = (
-            f"(datetime.now() + {str_timedelta}).strftime('{timestamp}')"
-        )
+        nextcall_field = f"(datetime.now() + {str_timedelta}).strftime('{timestamp}')"
         return nextcall_field

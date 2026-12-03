@@ -42,9 +42,7 @@ class CodeGeneratorSnippet(models.Model):
         compute="_compute_module_snippet_name", store=True
     )
 
-    enable_javascript = fields.Boolean(
-        help="Add Javascript code into snippet."
-    )
+    enable_javascript = fields.Boolean(help="Add Javascript code into snippet.")
 
     controller_feature = fields.Selection(
         selection=[
@@ -61,15 +59,13 @@ class CodeGeneratorSnippet(models.Model):
 
     show_diff_time = fields.Boolean(
         help=(
-            "Show diff time from creation, support only with"
-            " model_show_item_list."
+            "Show diff time from creation, support only with" " model_show_item_list."
         )
     )
 
     show_recent_item = fields.Boolean(
         help=(
-            "Order item by desc create_date, support only with"
-            " model_show_item_list."
+            "Order item by desc create_date, support only with" " model_show_item_list."
         )
     )
 
@@ -211,8 +207,7 @@ class CodeGeneratorSnippet(models.Model):
                     for i, a in enumerate(lst_model_short_name)
                 ]
         model_name_list_xml_name = (
-            "_and_".join([a.replace(".", "_") for a in lst_model_name])
-            + "_list"
+            "_and_".join([a.replace(".", "_") for a in lst_model_name]) + "_list"
         )
         return model_name_list_xml_name.replace(".", "_").lower()
 
@@ -235,8 +230,7 @@ class CodeGeneratorSnippet(models.Model):
         # TODO support short name
         lst_model_name = self.get_model_list()
         model_name_list_xml_name = (
-            "_and_".join([a.replace(".", "_") for a in lst_model_name])
-            + "_list"
+            "_and_".join([a.replace(".", "_") for a in lst_model_name]) + "_list"
         )
         if self.name:
             model_name_list_xml_name += "_" + self.name.replace(" ", "_")
@@ -370,8 +364,7 @@ class CodeGeneratorSnippet(models.Model):
                     lst_value = [lst_model_short_name[0]]
                 else:
                     lst_value = [
-                        lst_model_short_name[0] + "_" + a
-                        for a in lst_model_name
+                        lst_model_short_name[0] + "_" + a for a in lst_model_name
                     ]
             else:
                 lst_value = [a for a in lst_model_short_name]
@@ -395,9 +388,7 @@ class CodeGeneratorSnippet(models.Model):
         case 12: []
         case 13: ['Demo Model Portal']
         """
-        return [
-            a.replace("_", " ").title() for a in self.get_model_var_short()
-        ]
+        return [a.replace("_", " ").title() for a in self.get_model_var_short()]
 
     def get_snippet_xml_name_title_list(self):
         """
@@ -435,18 +426,13 @@ class CodeGeneratorSnippet(models.Model):
                     lst_value = [lst_model_short_name[0] + suffix]
                 else:
                     lst_value = [
-                        lst_model_short_name[0]
-                        + "_"
-                        + a.replace(".", "_")
-                        + sep_suffix
+                        lst_model_short_name[0] + "_" + a.replace(".", "_") + sep_suffix
                         for a in lst_model_name
                     ]
             else:
                 lst_value = [a + suffix for a in lst_model_short_name]
         else:
-            lst_value = [
-                a.replace(".", "_") + sep_suffix for a in lst_model_name
-            ]
+            lst_value = [a.replace(".", "_") + sep_suffix for a in lst_model_name]
         return lst_value
 
     def get_model_var(self):
@@ -484,9 +470,7 @@ class CodeGeneratorSnippet(models.Model):
 
     def get_url_get_page(self):
         lst_section_name = self.get_snippet_url_list_section_name()
-        return [
-            f"/{self.code_generator_id.name}/{a}/" for a in lst_section_name
-        ]
+        return [f"/{self.code_generator_id.name}/{a}/" for a in lst_section_name]
 
     def get_url_get_list(self):
         model_short_name_list = self.get_snippet_list_name()
@@ -519,9 +503,7 @@ class CodeGeneratorSnippet(models.Model):
                     if len(lst_model_name) == 1:
                         lst_value = ["_" + lst_model_short_name[0]]
                     else:
-                        lst_value = [
-                            "_" + a.replace(".", "_") for a in lst_model_name
-                        ]
+                        lst_value = ["_" + a.replace(".", "_") for a in lst_model_name]
                 else:
                     lst_value = ["_" + a for a in lst_model_short_name]
             else:

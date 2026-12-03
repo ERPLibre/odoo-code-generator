@@ -3,6 +3,7 @@
 import ast
 
 from code_writer import CodeWriter
+
 from odoo.tests import tagged
 
 from ..models.code_generator_writer import py_str, py_str_multiline
@@ -126,9 +127,7 @@ class TestCodeGeneratorWriterLiteral(CodeGeneratorCase):
             },
             lst_depend_model=["res.partner"],
         )
-        self.assertIn(
-            "res_partner_check_name", model.o2m_constraints.mapped("name")
-        )
+        self.assertIn("res_partner_check_name", model.o2m_constraints.mapped("name"))
         self.assertEqual(model.order, self.env["res.partner"]._order)
         self._new_constraint(
             model,
@@ -180,9 +179,7 @@ class TestCodeGeneratorWriterLiteral(CodeGeneratorCase):
         """A row of check_name that Odoo reflected for the module (an
         installed version, or the template module) is the override of
         the module: emitted once, and the row of base stays out."""
-        generator, model = self._partner_extension(
-            "test_cg_fix_partner_override"
-        )
+        generator, model = self._partner_extension("test_cg_fix_partner_override")
         self._new_constraint(
             model,
             generator,
@@ -208,9 +205,7 @@ class TestCodeGeneratorWriterLiteral(CodeGeneratorCase):
     def test_extension_keeps_its_generator_override_of_a_core_key(self):
         """A row of check_name that the generator created is the override
         of the module, whatever module the row names."""
-        generator, model = self._partner_extension(
-            "test_cg_fix_partner_override_cg"
-        )
+        generator, model = self._partner_extension("test_cg_fix_partner_override_cg")
         self._new_constraint(
             model,
             generator,
@@ -227,9 +222,7 @@ class TestCodeGeneratorWriterLiteral(CodeGeneratorCase):
     def test_extension_emits_one_row_per_key(self):
         """A key with a reflected row and a generator row of the module is
         emitted once, from the row of the generator."""
-        generator, model = self._partner_extension(
-            "test_cg_fix_partner_override_both"
-        )
+        generator, model = self._partner_extension("test_cg_fix_partner_override_both")
         self._new_constraint(
             model,
             generator,

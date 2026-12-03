@@ -18,9 +18,7 @@ class TestCodeGeneratorWriterState(CodeGeneratorCase):
         generator = self._new_generator(name)
         generator.add_update_model(
             f"x_{name}.item",
-            dct_field={
-                "x_name": {"ttype": "char", "field_description": "Name"}
-            },
+            dct_field={"x_name": {"ttype": "char", "field_description": "Name"}},
         )
         return generator
 
@@ -41,16 +39,12 @@ class TestCodeGeneratorWriterState(CodeGeneratorCase):
                 self.assertTrue(path.startswith(second.rootdir + os.sep))
         self.assertTrue(
             os.path.isfile(
-                os.path.join(
-                    second.rootdir, "models", "x_test_cg_fix_two_item.py"
-                )
+                os.path.join(second.rootdir, "models", "x_test_cg_fix_two_item.py")
             )
         )
         self.assertFalse(
             os.path.exists(
-                os.path.join(
-                    first.rootdir, "models", "x_test_cg_fix_two_item.py"
-                )
+                os.path.join(first.rootdir, "models", "x_test_cg_fix_two_item.py")
             )
         )
         manifest = ast.literal_eval(self._read(second, "__manifest__.py"))
@@ -65,9 +59,10 @@ class TestCodeGeneratorWriterState(CodeGeneratorCase):
 
         path = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, path, ignore_errors=True)
-        with patch.object(
-            writer_class, "get_lst_file_generate", failing
-        ), patch.object(tempfile, "mkdtemp", return_value=path):
+        with (
+            patch.object(writer_class, "get_lst_file_generate", failing),
+            patch.object(tempfile, "mkdtemp", return_value=path),
+        ):
             with self.assertRaises(ValueError):
                 self.env["code.generator.writer"].create(
                     [{"code_generator_ids": generator.ids}]

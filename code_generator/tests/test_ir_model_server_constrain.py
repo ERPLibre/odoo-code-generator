@@ -2,10 +2,11 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl)
 import types
 
-from odoo.addons.base.models import ir_model
 from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
 from odoo.tools import safe_eval
+
+from odoo.addons.base.models import ir_model
 
 from ..models import ir_model_server_constrain
 

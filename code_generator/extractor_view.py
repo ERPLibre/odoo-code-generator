@@ -22,16 +22,10 @@ class ExtractorView:
         self.view_ids = (
             self.env["ir.ui.view"]
             .search([("model", "=", model_model)])
-            .filtered(
-                lambda i: i.xml_id.startswith(
-                    f"{module.template_module_name}."
-                )
-            )
+            .filtered(lambda i: i.xml_id.startswith(f"{module.template_module_name}."))
         )
         self.code_generator_id = None
-        self.model_id = self.env["ir.model"].search(
-            [("model", "=", model_model)]
-        )
+        self.model_id = self.env["ir.model"].search([("model", "=", model_model)])
         self.dct_model = defaultdict(dict)
         self.dct_field = defaultdict(dict)
         self.module_attr = defaultdict(dict)
@@ -41,18 +35,14 @@ class ExtractorView:
             # create temporary module
             name = f"TEMP_{model_name}"
             i = 1
-            while self.env["code.generator.module"].search(
-                [("name", "=", name)]
-            ):
+            while self.env["code.generator.module"].search([("name", "=", name)]):
                 name = f"TEMP_{i}_{model_name}"
                 i += 1
             value = {
                 "name": name,
                 "shortdesc": "None",
             }
-            self.code_generator_id = self.env["code.generator.module"].create(
-                [value]
-            )
+            self.code_generator_id = self.env["code.generator.module"].create([value])
             self._parse_view_ids()
 
     def parse_menu(self):
@@ -66,9 +56,9 @@ class ExtractorView:
         if not module.template_module_path_generated_extension:
             return
         relative_path_generated_module = (
-            module.template_module_path_generated_extension.replace(
-                "'", ""
-            ).replace(", ", "/")
+            module.template_module_path_generated_extension.replace("'", "").replace(
+                ", ", "/"
+            )
         )
         path_generated_module = os.path.normpath(
             os.path.join(
@@ -109,9 +99,9 @@ class ExtractorView:
             ]
         )
         lst_id = [a.res_id for a in ir_model_data_ids]
-        ir_actions_act_window_wizard_ids = self.env[
-            "ir.actions.act_window"
-        ].search([("id", "in", lst_id), ("target", "=", "new")])
+        ir_actions_act_window_wizard_ids = self.env["ir.actions.act_window"].search(
+            [("id", "in", lst_id), ("target", "=", "new")]
+        )
         # for act_window_id in ir_actions_act_window_wizard_ids:
         #     dct_act_value = {
         #         "id_name": menu_name,
@@ -133,7 +123,6 @@ class ExtractorView:
         lst_id_menu = [a.res_id for a in ir_model_data_ids]
         menu_ids = self.env["ir.ui.menu"].browse(lst_id_menu)
         for menu_id in menu_ids:
-
             # TODO optimise request ir.model.data, this is duplicated
             menu_action = None
             if menu_id.action:
@@ -155,9 +144,9 @@ class ExtractorView:
                     module_name_xml_id = (
                         f"{self._module.template_module_name}.{menu_name}"
                     )
-                    ir_actions_windows = self.env[
-                        "ir.actions.act_window"
-                    ].search([("res_model", "=", menu_id.action.res_model)])
+                    ir_actions_windows = self.env["ir.actions.act_window"].search(
+                        [("res_model", "=", menu_id.action.res_model)]
+                    )
                     if ir_actions_windows:
                         # take first, but what to do with multiple action?
                         if len(ir_actions_windows) > 1:
@@ -174,9 +163,7 @@ class ExtractorView:
                         # dct_act_value["view_type"] = (
                         #     ir_actions_windows_id.view_type
                         # )
-                        dct_act_value["view_mode"] = (
-                            ir_actions_windows_id.view_mode
-                        )
+                        dct_act_value["view_mode"] = ir_actions_windows_id.view_mode
                         dct_act_value["target"] = ir_actions_windows_id.target
                 # TODO why create act_window and not extract value
                 menu_action = self.env["code.generator.act_window"].create(
@@ -203,9 +190,7 @@ class ExtractorView:
                         ("res_id", "=", menu_id.parent_id.id),
                     ]
                 )
-                dct_menu_value["parent_id_name"] = (
-                    menu_data_parent_id.complete_name
-                )
+                dct_menu_value["parent_id_name"] = menu_data_parent_id.complete_name
 
             if menu_action:
                 dct_menu_value["m2o_act_window"] = menu_action.id
@@ -229,8 +214,7 @@ class ExtractorView:
             if lst_graph_xml:
                 if len(lst_graph_xml) != 1:
                     _logger.warning(
-                        "Cannot support multiple graph in view name"
-                        f" {view_id.name}"
+                        "Cannot support multiple graph in view name" f" {view_id.name}"
                     )
                 else:
                     graph_view = lst_graph_xml[0]
@@ -241,8 +225,7 @@ class ExtractorView:
             if lst_search_xml:
                 if len(lst_search_xml) != 1:
                     _logger.warning(
-                        "Cannot support multiple search in view name"
-                        f" {view_id.name}"
+                        "Cannot support multiple search in view name" f" {view_id.name}"
                     )
                 else:
                     search_view = lst_search_xml[0]
@@ -253,8 +236,7 @@ class ExtractorView:
             if lst_pivot_xml:
                 if len(lst_pivot_xml) != 1:
                     _logger.warning(
-                        "Cannot support multiple pivot in view name"
-                        f" {view_id.name}"
+                        "Cannot support multiple pivot in view name" f" {view_id.name}"
                     )
                 else:
                     pivot_view = lst_pivot_xml[0]
@@ -265,8 +247,7 @@ class ExtractorView:
             if lst_kanban_xml:
                 if len(lst_kanban_xml) != 1:
                     _logger.warning(
-                        "Cannot support multiple kanban in view name"
-                        f" {view_id.name}"
+                        "Cannot support multiple kanban in view name" f" {view_id.name}"
                     )
                 else:
                     kanban_view = lst_kanban_xml[0]
@@ -277,8 +258,7 @@ class ExtractorView:
             if lst_form_xml:
                 if len(lst_form_xml) != 1:
                     _logger.warning(
-                        "Cannot support multiple form in view name"
-                        f" {view_id.name}"
+                        "Cannot support multiple form in view name" f" {view_id.name}"
                     )
                 else:
                     form_view = lst_form_xml[0]
@@ -302,8 +282,7 @@ class ExtractorView:
             if lst_list_xml:
                 if len(lst_list_xml) != 1:
                     _logger.warning(
-                        "Cannot support multiple list in view name"
-                        f" {view_id.name}"
+                        "Cannot support multiple list in view name" f" {view_id.name}"
                     )
                 else:
                     list_view = lst_list_xml[0]
@@ -332,34 +311,24 @@ class ExtractorView:
                     )
                 else:
                     timeline_view = lst_timeline_xml[0]
-                    dct_view_attr.update(
-                        dict(timeline_view.attributes.items())
-                    )
+                    dct_view_attr.update(dict(timeline_view.attributes.items()))
                 for timeline_xml in lst_timeline_xml:
                     if "date_start" in timeline_xml.attributes.keys():
                         del dct_view_attr["date_start"]
                         field_name = (
-                            timeline_xml.attributes["date_start"]
-                            .childNodes[0]
-                            .data
+                            timeline_xml.attributes["date_start"].childNodes[0].data
                         )
                         for field_id in self.model_id.field_id:
                             if field_id.name == field_name:
-                                self.dct_field[field_name][
-                                    "is_date_start_view"
-                                ] = True
+                                self.dct_field[field_name]["is_date_start_view"] = True
                     if "date_stop" in timeline_xml.attributes.keys():
                         del dct_view_attr["date_stop"]
                         field_name = (
-                            timeline_xml.attributes["date_stop"]
-                            .childNodes[0]
-                            .data
+                            timeline_xml.attributes["date_stop"].childNodes[0].data
                         )
                         for field_id in self.model_id.field_id:
                             if field_id.name == field_name:
-                                self.dct_field[field_name][
-                                    "is_date_end_view"
-                                ] = True
+                                self.dct_field[field_name]["is_date_end_view"] = True
 
             # Search diagram
             lst_diagram_xml = mydoc.getElementsByTagName("diagram")
@@ -394,9 +363,7 @@ class ExtractorView:
                                 node_xpos = dct_att.get("xpos")
                                 node_ypos = dct_att.get("ypos")
                                 node_shape = dct_att.get("shape")
-                                node_form_view_ref = dct_att.get(
-                                    "form_view_ref"
-                                )
+                                node_form_view_ref = dct_att.get("form_view_ref")
                                 if not node_object:
                                     _logger.warning(
                                         "Missing diagram node object for"
@@ -434,9 +401,7 @@ class ExtractorView:
                                 arrow_source = dct_att.get("source")
                                 arrow_destination = dct_att.get("destination")
                                 arrow_label = dct_att.get("label")
-                                arrow_form_view_ref = dct_att.get(
-                                    "form_view_ref"
-                                )
+                                arrow_form_view_ref = dct_att.get("form_view_ref")
                                 if not arrow_object:
                                     _logger.warning(
                                         "Missing diagram arrow object for"
@@ -483,18 +448,12 @@ class ExtractorView:
                         self.model_id.diagram_node_xpos_field = node_xpos
                         self.model_id.diagram_node_ypos_field = node_ypos
                         self.model_id.diagram_node_shape_field = node_shape
-                        self.model_id.diagram_node_form_view_ref = (
-                            node_form_view_ref
-                        )
+                        self.model_id.diagram_node_form_view_ref = node_form_view_ref
                         self.model_id.diagram_arrow_object = arrow_object
                         self.model_id.diagram_arrow_src_field = arrow_source
-                        self.model_id.diagram_arrow_dst_field = (
-                            arrow_destination
-                        )
+                        self.model_id.diagram_arrow_dst_field = arrow_destination
                         if find_label:
-                            self.model_id.diagram_label_string = (
-                                diagram_label_string
-                            )
+                            self.model_id.diagram_label_string = diagram_label_string
 
             # Search oe_chatter activity message_ids or message_follower_ids
             lst_div_xml = mydoc.getElementsByTagName("div")
@@ -505,9 +464,7 @@ class ExtractorView:
                 ) in div_xml.attributes.items():
                     for i, child_div in enumerate(div_xml.childNodes):
                         if child_div.nodeType is Node.ELEMENT_NODE:
-                            lst_value = dict(
-                                child_div.attributes.items()
-                            ).values()
+                            lst_value = dict(child_div.attributes.items()).values()
                             if (
                                 "activity_ids" in lst_value
                                 or "message_ids" in lst_value
@@ -582,20 +539,15 @@ class ExtractorView:
                         div_title = div_xml
                         nb_oe_title += 1
                         if nb_oe_title > 1:
-                            _logger.warning(
-                                "Cannot support multiple class oe_title."
-                            )
+                            _logger.warning("Cannot support multiple class oe_title.")
                             continue
                         # TODO support multiple element in title
                         lst_field = div_xml.getElementsByTagName("field")
                         if not lst_field:
-                            _logger.warning(
-                                "Not supported title without field, TODO."
-                            )
+                            _logger.warning("Not supported title without field, TODO.")
                         elif len(lst_field) > 1:
                             _logger.warning(
-                                "Not supported title without multiple"
-                                " field, TODO."
+                                "Not supported title without multiple" " field, TODO."
                             )
                         else:
                             dct_field_attrs = dict(
@@ -605,9 +557,7 @@ class ExtractorView:
                             )
                             name = dct_field_attrs.get("name")
                             if not name:
-                                _logger.warning(
-                                    "Cannot identify field type in title."
-                                )
+                                _logger.warning("Cannot identify field type in title.")
                             else:
                                 dct_attributes = {
                                     "action_name": name,
@@ -625,21 +575,15 @@ class ExtractorView:
             lst_body_xml = []
             lst_tag_support = list(
                 dict(
-                    self.env["code.generator.view"]
-                    ._fields["view_type"]
-                    .selection
+                    self.env["code.generator.view"]._fields["view_type"].selection
                 ).keys()
             )
             lst_tag_support_xpath = ["xpath"]
             lst_content = [
-                b
-                for a in lst_tag_support
-                for b in mydoc.getElementsByTagName(a)
+                b for a in lst_tag_support for b in mydoc.getElementsByTagName(a)
             ]
             lst_content_xpath = [
-                b
-                for a in lst_tag_support_xpath
-                for b in mydoc.getElementsByTagName(a)
+                b for a in lst_tag_support_xpath for b in mydoc.getElementsByTagName(a)
             ]
             has_content = any(lst_content + lst_content_xpath)
             if not has_content:
@@ -682,9 +626,7 @@ class ExtractorView:
                 # TODO validate this, test with and without <sheet>
                 if type(lst_sheet_xml) is xml.dom.minicompat.NodeList:
                     lst_body_xml = [
-                        a
-                        for a in lst_sheet_xml[0].childNodes
-                        if a != footer_xml
+                        a for a in lst_sheet_xml[0].childNodes if a != footer_xml
                     ]
                 else:
                     lst_body_xml = [
@@ -750,14 +692,10 @@ class ExtractorView:
                 )
                 lst_view_attr_copy.remove("decoration-primary")
             if "decoration-bf" in dct_view_attr.keys():
-                value["view_attr_decoration_bf"] = dct_view_attr.get(
-                    "decoration-bf"
-                )
+                value["view_attr_decoration_bf"] = dct_view_attr.get("decoration-bf")
                 lst_view_attr_copy.remove("decoration-bf")
             if "decoration-it" in dct_view_attr.keys():
-                value["view_attr_decoration_it"] = dct_view_attr.get(
-                    "decoration-it"
-                )
+                value["view_attr_decoration_it"] = dct_view_attr.get("decoration-it")
                 lst_view_attr_copy.remove("decoration-it")
             if "decoration-view_attr_decoration_info" in dct_view_attr.keys():
                 value["view_attr_decoration_view_attr_decoration_info"] = (
@@ -784,8 +722,7 @@ class ExtractorView:
                 lst_view_attr_copy.remove("event_open_popup")
             if lst_view_attr_copy:
                 _logger.warning(
-                    "Not support multiple attr dct view, keys:"
-                    f" {lst_view_attr_copy}"
+                    "Not support multiple attr dct view, keys:" f" {lst_view_attr_copy}"
                 )
 
             # ID and inherit ID
@@ -797,9 +734,7 @@ class ExtractorView:
                         f" {view_id.name}"
                     )
                 else:
-                    inherit_view_name = (
-                        view_id.inherit_id.model_data_id.complete_name
-                    )
+                    inherit_view_name = view_id.inherit_id.model_data_id.complete_name
                     value["inherit_view_name"] = inherit_view_name
             if view_id.model_data_id:
                 id_name = view_id.model_data_id.name
@@ -809,13 +744,9 @@ class ExtractorView:
                 ):
                     value["id_name"] = view_id.model_data_id.name
             else:
-                _logger.error(
-                    f"Missing model data id view_name {view_id.name}"
-                )
+                _logger.error(f"Missing model data id view_name {view_id.name}")
 
-            view_code_generator = self.env["code.generator.view"].create(
-                [value]
-            )
+            view_code_generator = self.env["code.generator.view"].create([value])
 
     def _extract_child_xml(
         self,
@@ -877,9 +808,7 @@ class ExtractorView:
                 elif key == "name":
                     # A name cannot be a number, this view is an action
                     if value.isdigit():
-                        act_id = self.env["ir.actions.act_window"].browse(
-                            int(value)
-                        )
+                        act_id = self.env["ir.actions.act_window"].browse(int(value))
                         dct_attributes["name"] = f"%({act_id.xml_id})d"
                         dct_attributes["binding_type"] = act_id.binding_type
                     else:
@@ -1024,9 +953,7 @@ class ExtractorView:
                         and value.isdigit()
                         and "name" in dct_attributes.keys()
                     ):
-                        dct_attributes[attributes_name] = dct_attributes.get(
-                            "name"
-                        )
+                        dct_attributes[attributes_name] = dct_attributes.get("name")
                     else:
                         dct_attributes[attributes_name] = value
         # TODO validate dct_attributes has all needed key with dct_key_keep (except button_type)
@@ -1059,9 +986,7 @@ class ExtractorView:
                         "Cannot support multiple value in button_type, value"
                         f" : {button_type_value}"
                     )
-        view_item_id = self.env["code.generator.view.item"].create(
-            [dct_attributes]
-        )
+        view_item_id = self.env["code.generator.view.item"].create([dct_attributes])
         lst_view_item_id.append(view_item_id.id)
         sequence += 1
 

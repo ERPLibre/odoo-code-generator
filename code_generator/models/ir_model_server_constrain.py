@@ -4,9 +4,10 @@
 import re
 
 from odoo import _, api, fields, models
-from odoo.addons.base.models.ir_model import SAFE_EVAL_BASE
 from odoo.exceptions import ValidationError
 from odoo.tools.safe_eval import safe_eval, wrap_module
+
+from odoo.addons.base.models.ir_model import SAFE_EVAL_BASE
 
 CONSTRAINEDLS = (
     "The field Constrained lists the fields that the server constrain will"

@@ -5,7 +5,9 @@ import os
 
 from lxml import etree as ET
 from lxml.builder import E
+
 from odoo import api, fields, models, modules, tools
+
 from odoo.addons.code_generator import code_generator_data
 
 BREAK_LINE = ["\n"]
@@ -62,15 +64,11 @@ class CodeGeneratorWriter(models.Model):
         html_text_id = None
         for a in module.o2m_models:
             active_id = a.field_id.filtered(lambda key: key.name == "active")
-            open_popup_id = a.field_id.filtered(
-                lambda key: key.name == "open_popup"
+            open_popup_id = a.field_id.filtered(lambda key: key.name == "open_popup")
+            html_text_id = a.field_id.filtered(lambda key: key.name == "html_text")
+            fields_id = a.field_id.filtered(lambda key: "geo_" in key.ttype).sorted(
+                key="name"
             )
-            html_text_id = a.field_id.filtered(
-                lambda key: key.name == "html_text"
-            )
-            fields_id = a.field_id.filtered(
-                lambda key: "geo_" in key.ttype
-            ).sorted(key="name")
             if fields_id:
                 lst_model.append(a)
                 lst_fields = [b for b in fields_id]
@@ -108,9 +106,7 @@ class CodeGeneratorWriter(models.Model):
             #     cw.emit("}")
         with cw.indent():
             cw.emit("features = defaultdict(list)")
-            cw.emit(
-                'transformer = Transformer.from_crs("epsg:3857", "epsg:4326")'
-            )
+            cw.emit('transformer = Transformer.from_crs("epsg:3857", "epsg:4326")')
         cw.emit("")
         with cw.indent():
             str_search = ""
@@ -131,8 +127,7 @@ class CodeGeneratorWriter(models.Model):
                             cw.emit(f"continue")
                         if field_id.ttype == "geo_polygon":
                             cw.emit(
-                                "xy ="
-                                f" feature.{field_id.name}.exterior.coords.xy"
+                                "xy =" f" feature.{field_id.name}.exterior.coords.xy"
                             )
                         else:
                             cw.emit(f"xy = feature.{field_id.name}.xy")
@@ -159,8 +154,7 @@ class CodeGeneratorWriter(models.Model):
             with cw.indent():
                 cw.emit("coord_UTM = numpy.column_stack(xy).tolist()")
                 cw.emit(
-                    "coord_lat_long = [transformer.transform(*i) for i in"
-                    " coord_UTM]"
+                    "coord_lat_long = [transformer.transform(*i) for i in" " coord_UTM]"
                 )
         # cw.emit("")
         with cw.indent():
@@ -181,7 +175,6 @@ class CodeGeneratorWriter(models.Model):
         cw.emit("")
         with cw.indent():
             with cw.indent():
-
                 if len(lst_fields) == 1:
                     for field_id in lst_fields:
                         if field_id.ttype == "geo_point":
@@ -203,14 +196,10 @@ class CodeGeneratorWriter(models.Model):
                         cw.emit(f'elif feature.type == "{field_id.name}":')
                         with cw.indent():
                             if field_id.ttype == "geo_point":
-                                cw.emit(
-                                    'value["coordinates"] = coord_lat_long[0]'
-                                )
+                                cw.emit('value["coordinates"] = coord_lat_long[0]')
                                 cw.emit('features["markers"].append(value)')
                             else:
-                                cw.emit(
-                                    'value["coordinates"] = coord_lat_long'
-                                )
+                                cw.emit('value["coordinates"] = coord_lat_long')
                                 if field_id.ttype == "geo_polygon":
                                     cw.emit('features["areas"].append(value)')
                                 elif field_id.ttype == "geo_line":
@@ -240,9 +229,7 @@ class CodeGeneratorWriter(models.Model):
 
         cg_data = code_generator_data.get_code_generator_data(self.env)
 
-        module_path = os.path.normpath(
-            os.path.join(os.path.dirname(__file__), "..")
-        )
+        module_path = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
         # file_path = os.path.join("static", "src", "js", "website.leaflet.animation.js")
         # source_file = os.path.join(module_path, file_path)
 
@@ -251,9 +238,7 @@ class CodeGeneratorWriter(models.Model):
         source_directory = os.path.join(module_path, "static", "src")
         cg_data.copy_directory(source_directory, destination_directory)
 
-        destination_file = os.path.join(
-            destination_directory, "scss", "leaflet.scss"
-        )
+        destination_file = os.path.join(destination_directory, "scss", "leaflet.scss")
         source_file = os.path.join(source_directory, "scss", "leaflet.scss")
 
         search_and_replace = [("/website_leaflet", f"/{module.name}")]
@@ -444,9 +429,7 @@ class CodeGeneratorWriter(models.Model):
         """
         )
 
-        file_path = os.path.join(
-            "static", "src", "js", "website.leaflet.animation.js"
-        )
+        file_path = os.path.join("static", "src", "js", "website.leaflet.animation.js")
         cg_data.write_file_str(file_path, content)
 
     def set_xml_views_file(self, module):
@@ -490,9 +473,7 @@ class CodeGeneratorWriter(models.Model):
             E.t(
                 {
                     "t-snippet": f"{module.name}.s_{module.name}",
-                    "t-thumbnail": (
-                        f"/{module.name}/static/description/icon.png"
-                    ),
+                    "t-thumbnail": (f"/{module.name}/static/description/icon.png"),
                 }
             ),
         ]
@@ -500,9 +481,7 @@ class CodeGeneratorWriter(models.Model):
         lst_xpath = [
             E.xpath(
                 {
-                    "expr": (
-                        "//div[@id='snippet_feature']//t[@t-snippet][last()]"
-                    ),
+                    "expr": ("//div[@id='snippet_feature']//t[@t-snippet][last()]"),
                     "position": "after",
                 },
                 *lst_link,
@@ -530,9 +509,7 @@ class CodeGeneratorWriter(models.Model):
                 {
                     "rel": "stylesheet",
                     "type": "text/scss",
-                    "href": (
-                        f"/{module.name}/static/src/scss/leaflet_custom.scss"
-                    ),
+                    "href": (f"/{module.name}/static/src/scss/leaflet_custom.scss"),
                 }
             ),
         ]
@@ -558,12 +535,8 @@ class CodeGeneratorWriter(models.Model):
         ]
 
         lst_xpath = [
-            E.xpath(
-                {"expr": "//link[last()]", "position": "after"}, *lst_link
-            ),
-            E.xpath(
-                {"expr": "//script[last()]", "position": "after"}, *lst_script
-            ),
+            E.xpath({"expr": "//link[last()]", "position": "after"}, *lst_link),
+            E.xpath({"expr": "//script[last()]", "position": "after"}, *lst_script),
         ]
         template_xml = E.template(
             {

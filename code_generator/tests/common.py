@@ -23,9 +23,7 @@ class CodeGeneratorCase(TransactionCase):
         vals.update(values)
         return self.env["code.generator.module"].create([vals])
 
-    def _new_constraint(
-        self, model, generator, name, definition, message, **values
-    ):
+    def _new_constraint(self, model, generator, name, definition, message, **values):
         """An ir.model.constraint of ``generator``, as the writer reads it;
         ``values`` overrides the other columns of the row.
 
@@ -33,8 +31,7 @@ class CodeGeneratorCase(TransactionCase):
         the create of code_generator adds to the table is left out.
         """
         with patch(
-            "odoo.addons.code_generator.models.ir_model_constraint"
-            ".sql_constraint",
+            "odoo.addons.code_generator.models.ir_model_constraint" ".sql_constraint",
             return_value=True,
         ):
             return self.env["ir.model.constraint"].create(

@@ -53,9 +53,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
             code_generator.add_module_dependency(["base_geoengine", "website"])
 
     def button_generate_views(self):
-        status = super(
-            CodeGeneratorGenerateViewsWizard, self
-        ).button_generate_views()
+        status = super(CodeGeneratorGenerateViewsWizard, self).button_generate_views()
         if not status or (
             not self.enable_generate_all and not self.enable_generate_geoengine
         ):

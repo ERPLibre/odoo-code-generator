@@ -3,6 +3,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl)
 from lxml import etree as ET
 from lxml.builder import E
+
 from odoo import _, api, fields, models
 from odoo.models import MAGIC_COLUMNS
 
@@ -120,18 +121,12 @@ class CodeGeneratorGenerateThemeWebsiteWizard(models.TransientModel):
         self.code_generator_id.theme_website_extra_3_color = (
             self.theme_website_extra_3_color
         )
-        self.code_generator_id.theme_website_body_color = (
-            self.theme_website_body_color
-        )
-        self.code_generator_id.theme_website_menu_color = (
-            self.theme_website_menu_color
-        )
+        self.code_generator_id.theme_website_body_color = self.theme_website_body_color
+        self.code_generator_id.theme_website_menu_color = self.theme_website_menu_color
         self.code_generator_id.theme_website_footer_color = (
             self.theme_website_footer_color
         )
-        self.code_generator_id.theme_website_text_color = (
-            self.theme_website_text_color
-        )
+        self.code_generator_id.theme_website_text_color = self.theme_website_text_color
 
         self.code_generator_id.enable_generate_theme_website = True
 
@@ -140,16 +135,12 @@ class CodeGeneratorGenerateThemeWebsiteWizard(models.TransientModel):
         return True
 
     def _add_dependencies(self):
-        super(
-            CodeGeneratorGenerateThemeWebsiteWizard, self
-        )._add_dependencies()
+        super(CodeGeneratorGenerateThemeWebsiteWizard, self)._add_dependencies()
         if not self.enable_generate_theme_website:
             return
 
         for code_generator in self.code_generator_id:
-            code_generator.add_module_dependency(
-                ["website_theme_install", "website"]
-            )
+            code_generator.add_module_dependency(["website_theme_install", "website"])
 
     def generate_theme_website_record(self, module_name):
         """

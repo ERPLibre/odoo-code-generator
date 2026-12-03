@@ -9,6 +9,7 @@ from collections import defaultdict
 import unidecode
 from lxml import etree as ET
 from lxml.builder import E
+
 from odoo import _, api, fields, models
 from odoo.models import MAGIC_COLUMNS
 
@@ -85,9 +86,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
         default=fields.Date.context_today,
     )
 
-    disable_generate_access = fields.Boolean(
-        help="Disable security access generation."
-    )
+    disable_generate_access = fields.Boolean(help="Disable security access generation.")
 
     disable_generate_menu = fields.Boolean(help="Disable menu generation.")
 
@@ -221,8 +220,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
 
         after_time = time.process_time()
         _logger.info(
-            "DEBUG time execution button_generate_views"
-            f" {after_time - before_time}"
+            "DEBUG time execution button_generate_views" f" {after_time - before_time}"
         )
         return status
 
@@ -301,9 +299,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
 
             # Support enable_activity
             if model_id.enable_activity:
-                model_id.add_model_inherit(
-                    ["mail.thread", "mail.activity.mixin"]
-                )
+                model_id.add_model_inherit(["mail.thread", "mail.activity.mixin"])
                 # inherit_model_ids
                 lst_view_generated.append("activity")
 
@@ -401,10 +397,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                     and not field.is_hide_blacklist_kanban_view
                     and (
                         not is_whitelist
-                        or (
-                            is_whitelist
-                            and field.is_show_whitelist_kanban_view
-                        )
+                        or (is_whitelist and field.is_show_whitelist_kanban_view)
                     )
                 )
                 self._generate_kanban_views_models(
@@ -439,10 +432,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                     and not field.is_hide_blacklist_search_view
                     and (
                         not is_whitelist
-                        or (
-                            is_whitelist
-                            and field.is_show_whitelist_search_view
-                        )
+                        or (is_whitelist and field.is_show_whitelist_search_view)
                     )
                 )
                 status = self._generate_search_views_models(
@@ -478,9 +468,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                     and not field.is_hide_blacklist_pivot_view
                     and (
                         not is_whitelist
-                        or (
-                            is_whitelist and field.is_show_whitelist_pivot_view
-                        )
+                        or (is_whitelist and field.is_show_whitelist_pivot_view)
                     )
                 )
                 self._generate_pivot_views_models(
@@ -515,17 +503,11 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                     and not field.is_hide_blacklist_calendar_view
                     and (
                         not is_whitelist
-                        or (
-                            is_whitelist
-                            and field.is_show_whitelist_calendar_view
-                        )
+                        or (is_whitelist and field.is_show_whitelist_calendar_view)
                     )
                 )
                 has_start_date = any(
-                    [
-                        a.is_date_start_view
-                        for a in model_created_fields_calendar
-                    ]
+                    [a.is_date_start_view for a in model_created_fields_calendar]
                 )
                 if has_start_date:
                     self._generate_calendar_views_models(
@@ -560,9 +542,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                     and not field.is_hide_blacklist_graph_view
                     and (
                         not is_whitelist
-                        or (
-                            is_whitelist and field.is_show_whitelist_graph_view
-                        )
+                        or (is_whitelist and field.is_show_whitelist_graph_view)
                     )
                 )
                 self._generate_graph_views_models(
@@ -669,9 +649,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                     lst_order_field_id[1].append(field_id.id)
                     # field_id.code_generator_list_view_sequence = 1
             new_lst_order_field_id = (
-                lst_order_field_id[0]
-                + lst_order_field_id[1]
-                + lst_order_field_id[2]
+                lst_order_field_id[0] + lst_order_field_id[1] + lst_order_field_id[2]
             )
             # TODO this can slow, can we accumulate this data for the end?
             # field_sorted_sequence_0 = self.env["ir.model.fields"].browse(
@@ -700,9 +678,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
             lst_field_sorted = (
                 self.env["ir.model.fields"]
                 .browse(new_lst_order_field_id)
-                .filtered(
-                    lambda field: not field.ignore_on_code_generator_writer
-                )
+                .filtered(lambda field: not field.ignore_on_code_generator_writer)
             )
         else:
             # Use list view sequence, or generic sequence
@@ -724,9 +700,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                     "sum": f"Total {field_id.field_description}",
                     "avg": f"{field_id.field_description} moyen",
                 }
-            elif field_id.ttype == "many2one" and field_id.relation in [
-                "res.currency"
-            ]:
+            elif field_id.ttype == "many2one" and field_id.relation in ["res.currency"]:
                 dct_value = {"name": field_id.name, "invisible": "1"}
             else:
                 dct_value = {"name": field_id.name}
@@ -812,9 +786,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                     lst_order_field_id[1].append(field_id.id)
                     # field_id.code_generator_form_simple_view_sequence = 1
             new_lst_order_field_id = (
-                lst_order_field_id[0]
-                + lst_order_field_id[1]
-                + lst_order_field_id[2]
+                lst_order_field_id[0] + lst_order_field_id[1] + lst_order_field_id[2]
             )
 
             # TODO this can slow, can we accumulate this data for the end?
@@ -844,9 +816,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
             field_sorted_ids = (
                 self.env["ir.model.fields"]
                 .browse(new_lst_order_field_id)
-                .filtered(
-                    lambda field: not field.ignore_on_code_generator_writer
-                )
+                .filtered(lambda field: not field.ignore_on_code_generator_writer)
             )
         else:
             field_sorted_ids = model_created_fields.filtered(
@@ -1039,9 +1009,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                     lst_order_field_id[1].append(field_id.id)
                     # field_id.code_generator_kanban_view_sequence = 1
             new_lst_order_field_id = (
-                lst_order_field_id[0]
-                + lst_order_field_id[1]
-                + lst_order_field_id[2]
+                lst_order_field_id[0] + lst_order_field_id[1] + lst_order_field_id[2]
             )
             # TODO this can slow, can we accumulate this data for the end?
             # field_sorted_sequence_0 = self.env["ir.model.fields"].browse(
@@ -1070,9 +1038,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
             lst_field_sorted = (
                 self.env["ir.model.fields"]
                 .browse(new_lst_order_field_id)
-                .filtered(
-                    lambda field: not field.ignore_on_code_generator_writer
-                )
+                .filtered(lambda field: not field.ignore_on_code_generator_writer)
             )
         else:
             # Use kanban view sequence, or generic sequence
@@ -1088,18 +1054,13 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
             for a in lst_field_sorted
             if a.ttype == "many2one" and a.relation == "res.currency"
         ]
-        field_currency_id = (
-            lst_field_currency_id[0] if lst_field_currency_id else None
-        )
+        field_currency_id = lst_field_currency_id[0] if lst_field_currency_id else None
         for field_id in lst_field_sorted:
             if field_id.name in lst_field_to_remove:
                 continue
             # TODO validate code_generator_kanban_view_sequence is supported
             # if a.code_generator_kanban_view_sequence >= 0
-            if (
-                field_id.ttype == "many2one"
-                and field_id.relation == "res.currency"
-            ):
+            if field_id.ttype == "many2one" and field_id.relation == "res.currency":
                 field_view = E.field({"name": field_id.name, "invisible": "1"})
                 lst_field.append(field_view)
 
@@ -1148,9 +1109,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                     dct_value["widget"] = "monetary"
                 if field_id.force_widget:
                     dct_value["widget"] = field_id.force_widget
-                dct_value = dict(
-                    sorted(dct_value.items(), key=lambda kv: kv[0])
-                )
+                dct_value = dict(sorted(dct_value.items(), key=lambda kv: kv[0]))
 
                 dct_templates_value = E.li(
                     {"class": "mb4"},
@@ -1252,9 +1211,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                     lst_order_field_id[1].append(field_id.id)
                     # field_id.code_generator_search_view_sequence = 1
             new_lst_order_field_id = (
-                lst_order_field_id[0]
-                + lst_order_field_id[1]
-                + lst_order_field_id[2]
+                lst_order_field_id[0] + lst_order_field_id[1] + lst_order_field_id[2]
             )
             # TODO this can slow, can we accumulate this data for the end?
             # field_sorted_sequence_0 = self.env["ir.model.fields"].browse(
@@ -1283,9 +1240,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
             lst_field_sorted = (
                 self.env["ir.model.fields"]
                 .browse(new_lst_order_field_id)
-                .filtered(
-                    lambda field: not field.ignore_on_code_generator_writer
-                )
+                .filtered(lambda field: not field.ignore_on_code_generator_writer)
             )
         else:
             # Use search view sequence, or generic sequence
@@ -1382,9 +1337,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                 lst_field_filter.append(dct_templates_value)
 
             field_id_name_no_id = (
-                field_id.name[:-3]
-                if field_id.name.endswith("_id")
-                else field_id.name
+                field_id.name[:-3] if field_id.name.endswith("_id") else field_id.name
             )
 
             if field_id.ttype in ["date", "datetime"]:
@@ -1450,9 +1403,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
             lst_field_group = []
 
         if lst_field_searchpanel_field:
-            lst_field_searchpanel = [
-                E.searchpanel({}, *lst_field_searchpanel_field)
-            ]
+            lst_field_searchpanel = [E.searchpanel({}, *lst_field_searchpanel_field)]
         else:
             lst_field_searchpanel = []
 
@@ -1538,9 +1489,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                     lst_order_field_id[1].append(field_id.id)
                     # field_id.code_generator_pivot_view_sequence = 1
             new_lst_order_field_id = (
-                lst_order_field_id[0]
-                + lst_order_field_id[1]
-                + lst_order_field_id[2]
+                lst_order_field_id[0] + lst_order_field_id[1] + lst_order_field_id[2]
             )
             # TODO this can slow, can we accumulate this data for the end?
             # field_sorted_sequence_0 = self.env["ir.model.fields"].browse(
@@ -1683,9 +1632,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                     lst_order_field_id[1].append(field_id.id)
                     # field_id.code_generator_calendar_view_sequence = 1
             new_lst_order_field_id = (
-                lst_order_field_id[0]
-                + lst_order_field_id[1]
-                + lst_order_field_id[2]
+                lst_order_field_id[0] + lst_order_field_id[1] + lst_order_field_id[2]
             )
             # TODO this can slow, can we accumulate this data for the end?
             # field_sorted_sequence_0 = self.env["ir.model.fields"].browse(
@@ -1714,9 +1661,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
             lst_field_sorted = (
                 self.env["ir.model.fields"]
                 .browse(new_lst_order_field_id)
-                .filtered(
-                    lambda field: not field.ignore_on_code_generator_writer
-                )
+                .filtered(lambda field: not field.ignore_on_code_generator_writer)
             )
         else:
             # Use calendar view sequence, or generic sequence
@@ -1739,9 +1684,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
 
             if field_id.is_date_start_view:
                 if date_start:
-                    _logger.warning(
-                        f"Double date_start in model {model_name}."
-                    )
+                    _logger.warning(f"Double date_start in model {model_name}.")
                 date_start = field_id
 
             dct_templates_value = E.field(dct_value)
@@ -1833,9 +1776,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                     lst_order_field_id[1].append(field_id.id)
                     # field_id.code_generator_graph_view_sequence = 1
             new_lst_order_field_id = (
-                lst_order_field_id[0]
-                + lst_order_field_id[1]
-                + lst_order_field_id[2]
+                lst_order_field_id[0] + lst_order_field_id[1] + lst_order_field_id[2]
             )
             # TODO this can slow, can we accumulate this data for the end?
             # field_sorted_sequence_0 = self.env["ir.model.fields"].browse(
@@ -1962,9 +1903,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                 end_date = field_id
 
         if not start_date:
-            _logger.warning(
-                "Missing start date field, need word start in name."
-            )
+            _logger.warning("Missing start date field, need word start in name.")
         if not end_date:
             _logger.warning("Missing end date field, need word start in name.")
         if not start_date or not end_date:
@@ -2035,8 +1974,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
             or not model_created.diagram_arrow_dst_field
         ):
             _logger.error(
-                "Cannot create diagram view, missing field in model, check"
-                " diagram_*"
+                "Cannot create diagram view, missing field in model, check" " diagram_*"
             )
             return
 
@@ -2045,8 +1983,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
         )
         if not model_node:
             _logger.error(
-                f"Diagram model {model_created.diagram_node_object} doesn't"
-                " exist."
+                f"Diagram model {model_created.diagram_node_object} doesn't" " exist."
             )
             return
         model_arrow = module.env["ir.model"].search(
@@ -2054,8 +1991,7 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
         )
         if not model_arrow:
             _logger.error(
-                f"Diagram model {model_created.diagram_arrow_object} doesn't"
-                " exist."
+                f"Diagram model {model_created.diagram_arrow_object} doesn't" " exist."
             )
             return
 
@@ -2349,9 +2285,7 @@ pass''',
             item_xml = E.strong(dct_item, *lst_child_update)
         elif item.item_type == "xpath":
             if not item.expr:
-                _logger.error(
-                    f"Missing expr for item action_name {item.action_name}"
-                )
+                _logger.error(f"Missing expr for item action_name {item.action_name}")
             elif not item.position:
                 _logger.error(
                     f"Missing position for item action_name {item.action_name}"
@@ -2432,9 +2366,7 @@ pass''',
             if key in dct_item_copy.keys():
                 dct_item_end[key] = dct_item_copy[key]
                 del dct_item_copy[key]
-        dct_item_middle = dict(
-            sorted(dct_item_copy.items(), key=lambda kv: kv[0])
-        )
+        dct_item_middle = dict(sorted(dct_item_copy.items(), key=lambda kv: kv[0]))
         dct_item_result = dct_item_begin
         dct_item_result.update(dct_item_middle)
         dct_item_result.update(dct_item_end)
@@ -2501,9 +2433,7 @@ pass''',
             dct_item_field["required"] = "1"
         if item.is_readonly:
             dct_item_field["readonly"] = "1"
-        dct_item_field = dict(
-            sorted(dct_item_field.items(), key=lambda kv: kv[0])
-        )
+        dct_item_field = dict(sorted(dct_item_field.items(), key=lambda kv: kv[0]))
         item_field = E.field(dct_item_field)
         if level == 0:
             result = E.h1({}, item_field)
@@ -2539,8 +2469,7 @@ pass''',
                 lst_item_title.append(view_item)
             else:
                 _logger.warning(
-                    f"View item section '{view_item.section_type}' is not"
-                    " supported."
+                    f"View item section '{view_item.section_type}' is not" " supported."
                 )
 
         lst_item_form = []
@@ -2574,14 +2503,11 @@ pass''',
                         item_title, lst_child, level=i
                     )
                 elif item_title.item_type == "button":
-                    _logger.warning(
-                        f"Button is not supported in title section."
-                    )
+                    _logger.warning(f"Button is not supported in title section.")
                     continue
                 else:
                     _logger.warning(
-                        f"Item title type '{item_title.item_type}' is not"
-                        " supported."
+                        f"Item title type '{item_title.item_type}' is not" " supported."
                     )
                     continue
                 i += 1
@@ -2591,9 +2517,7 @@ pass''',
 
         if lst_item_body:
             lst_item_root_body = [a for a in lst_item_body if not a.parent_id]
-            lst_item_root_body = sorted(
-                lst_item_root_body, key=lambda a: a.sequence
-            )
+            lst_item_root_body = sorted(lst_item_root_body, key=lambda a: a.sequence)
             for item_body in lst_item_root_body:
                 if item_body.is_help:
                     item_xml = self._generate_xml_html_help(
@@ -2603,9 +2527,7 @@ pass''',
                 elif item_body.item_type in ("button", "html"):
                     if not item_body.child_id:
                         # Nothing inside
-                        item_xml = self._generate_xml_object(
-                            item_body, model_id
-                        )
+                        item_xml = self._generate_xml_object(item_body, model_id)
                     else:
                         # Something inside
                         item_xml = self._generate_xml_group_div(
@@ -2682,10 +2604,7 @@ pass''',
             else:
                 lst_item_form += lst_item_form_sheet
 
-        if (
-            code_generator_view_id.m2o_model.enable_activity
-            and view_type == "form"
-        ):
+        if code_generator_view_id.m2o_model.enable_activity and view_type == "form":
             # TODO duplicate
             # xml_activity = E.div(
             #     {"class": "oe_chatter"},
@@ -2756,12 +2675,9 @@ pass''',
                 code_generator_view_id.view_attr_decoration_muted
             )
 
-        dct_attr_view = dict(
-            sorted(dct_attr_view.items(), key=lambda kv: kv[0])
-        )
+        dct_attr_view = dict(sorted(dct_attr_view.items(), key=lambda kv: kv[0]))
         if code_generator_view_id.inherit_view_name:
             if len(lst_item_form) > 1:
-
                 form_xml = E.data(dct_attr_view, *lst_item_form)
             else:
                 form_xml = lst_item_form[0] if len(lst_item_form) else None
@@ -2788,8 +2704,7 @@ pass''',
             str_content = str_arch.decode()
         else:
             _logger.error(
-                f"Cannot find view type of id '{model_id}' and model"
-                f" '{model_name}'"
+                f"Cannot find view type of id '{model_id}' and model" f" '{model_name}'"
             )
             str_content = ""
 
@@ -2969,9 +2884,7 @@ pass''',
             ]
         )
 
-    def _generate_menu(
-        self, model_created, module, lst_view_generated, model_ids
-    ):
+    def _generate_menu(self, model_created, module, lst_view_generated, model_ids):
         if self.disable_generate_menu:
             return
 
@@ -3037,9 +2950,7 @@ pass''',
             if menu_parent == "Configuration":
                 sequence = 99
             else:
-                sequence = (
-                    lst_parent_generated_menu_name.index(menu_parent) + 1
-                )
+                sequence = lst_parent_generated_menu_name.index(menu_parent) + 1
 
             if not menu_parent_id:
                 v = {
@@ -3119,21 +3030,16 @@ pass''',
             pass
 
         view_mode = ",".join(
-            lst_first_view_generated
-            + sorted(lst_second_view_generated, reverse=True)
+            lst_first_view_generated + sorted(lst_second_view_generated, reverse=True)
         )
-        view_type = (
-            "form" if "form" in lst_view_generated else lst_view_generated[0]
-        )
+        view_type = "form" if "form" in lst_view_generated else lst_view_generated[0]
 
         # Create menu
         if module.application and is_generic_menu:
             # Compute menu name
             menu_name = model_name_str
             if "." in model_name:
-                application_name, sub_model_name = model_name.split(
-                    ".", maxsplit=1
-                )
+                application_name, sub_model_name = model_name.split(".", maxsplit=1)
                 if model_created.menu_label:
                     menu_name = model_created.menu_label
                 elif (
@@ -3142,9 +3048,7 @@ pass''',
                     and menu_name.lower().startswith(application_name.lower())
                 ):
                     menu_name = (
-                        sub_model_name.capitalize()
-                        .replace(".", " ")
-                        .replace("_", " ")
+                        sub_model_name.capitalize().replace(".", " ").replace("_", " ")
                     )
                 else:
                     menu_name = f"{application_name} {sub_model_name.replace('.', ' ')}".capitalize().replace(
@@ -3290,17 +3194,11 @@ pass''',
                         v["res_model"] = model_name
 
                     lst_action = [
-                        (a, "=", b)
-                        for a, b in v.items()
-                        if a != "m2o_res_model"
+                        (a, "=", b) for a, b in v.items() if a != "m2o_res_model"
                     ]
-                    action_id = self.env["ir.actions.act_window"].search(
-                        lst_action
-                    )
+                    action_id = self.env["ir.actions.act_window"].search(lst_action)
                     if not action_id:
-                        action_id = self.env["ir.actions.act_window"].create(
-                            [v]
-                        )
+                        action_id = self.env["ir.actions.act_window"].create([v])
                     else:
                         action_id.m2o_res_model = model_created.id
                     if menu_id.m2o_act_window.id_name:
@@ -3373,9 +3271,7 @@ pass''',
                     # )
                     # TODO crash when create empty module and template to read this empty module
                     try:
-                        v["parent_id"] = self.env.ref(
-                            menu_id.parent_id_name
-                        ).id
+                        v["parent_id"] = self.env.ref(menu_id.parent_id_name).id
                     except Exception:
                         _logger.error(
                             f"Cannot find ref {menu_id.parent_id_name} of menu"
@@ -3398,9 +3294,7 @@ pass''',
                 if ir_model_data_id:
                     # This is because the module is already installed
                     ir_model_data_id.res_id = new_menu_id.id
-                    _logger.warning(
-                        f"Force change menu id for {menu_id.id_name}"
-                    )
+                    _logger.warning(f"Force change menu id for {menu_id.id_name}")
                 else:
                     suffix = ""
                     if not menu_id.parent_id_name:

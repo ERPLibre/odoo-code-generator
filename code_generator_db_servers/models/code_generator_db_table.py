@@ -10,6 +10,7 @@ from collections import defaultdict
 
 import psycopg2
 import unidecode
+
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.models import MAGIC_COLUMNS
@@ -23,9 +24,7 @@ MAGIC_FIELDS = MAGIC_COLUMNS + [
     "access_token",
     "access_warning",
 ]
-TABLEFIELDPROBLEM = (
-    "A connection problem occur trying to obtain a table fields."
-)
+TABLEFIELDPROBLEM = "A connection problem occur trying to obtain a table fields."
 TABLEDATAPROBLEM = "A connection problem occur trying to obtain a table data."
 
 
@@ -217,17 +216,13 @@ class CodeGeneratorDbTable(models.Model):
                     "required": dct_field.get("required"),
                     "column_type": dct_field.get("ttype"),
                     "description": dct_field.get("field_description"),
-                    "temporary_name_field": dct_field.get(
-                        "temporary_name_field"
-                    ),
+                    "temporary_name_field": dct_field.get("temporary_name_field"),
                     "m2o_table": result.id,
                 }
                 if dct_field.get("relation"):
                     column_value["relation"] = dct_field.get("relation")
                 if dct_field.get("relation_column"):
-                    column_value["relation_column"] = dct_field.get(
-                        "relation_column"
-                    )
+                    column_value["relation_column"] = dct_field.get("relation_column")
                 self.env["code.generator.db.column"].create([column_value])
 
     def _conform_model_created_data(self, model_created_fields):
@@ -326,9 +321,7 @@ class CodeGeneratorDbTable(models.Model):
         before_time = time.process_time()
         for module_name, lst_table in dct_module_table.items():
             table_ids = self.browse([a.id for a in lst_table])
-            self._compute_table(
-                dct_module.get(module_name), module_name, table_ids
-            )
+            self._compute_table(dct_module.get(module_name), module_name, table_ids)
         after_time = time.process_time()
         _logger.info(
             "DEBUG time execution generate_module db_table"
@@ -371,15 +364,12 @@ class CodeGeneratorDbTable(models.Model):
         before_time = time.process_time()
 
         for model_id in models_created:
-            field_ids = model_id.field_id.filtered(
-                lambda x: x.db_columns_ids.delete
-            )
+            field_ids = model_id.field_id.filtered(lambda x: x.db_columns_ids.delete)
             field_ids.unlink()
 
         after_time = time.process_time()
         _logger.info(
-            "DEBUG time execution _compute_table unlinks"
-            f" {after_time - before_time}"
+            "DEBUG time execution _compute_table unlinks" f" {after_time - before_time}"
         )
         _logger.info(f"End of migration for module {module_name}")
 
@@ -497,9 +487,7 @@ class CodeGeneratorDbTable(models.Model):
         # Get query for SQL
         lst_query_replace = [
             (a.name, a.sql_select_modify)
-            for a in column_nomenclator_ids.filtered(
-                lambda col: col.sql_select_modify
-            )
+            for a in column_nomenclator_ids.filtered(lambda col: col.sql_select_modify)
         ]
 
         # Fetch all data
@@ -540,8 +528,7 @@ class CodeGeneratorDbTable(models.Model):
                 except Exception as e:
                     _logger.error(e)
                     _logger.error(
-                        f"Last error for data {data} on table"
-                        f" `{table_id.name}`"
+                        f"Last error for data {data} on table" f" `{table_id.name}`"
                     )
                     _logger.error(
                         "Last computing:"
@@ -553,9 +540,7 @@ class CodeGeneratorDbTable(models.Model):
                     if data:
                         value = data.get(column_selection_id.field_name)
                         if value is None:
-                            value = (
-                                column_selection_id.selection_migration_start_at
-                            )
+                            value = column_selection_id.selection_migration_start_at
                         if type(value) is not int:
                             _logger.error(
                                 "Selection type support only database type"
@@ -563,12 +548,9 @@ class CodeGeneratorDbTable(models.Model):
                                 f" `{column_selection_id.field_name}`"
                             )
                             break
-                        selection_value = eval(
-                            column_selection_id.new_selection
-                        )
+                        selection_value = eval(column_selection_id.new_selection)
                         new_value = selection_value[
-                            value
-                            - column_selection_id.selection_migration_start_at
+                            value - column_selection_id.selection_migration_start_at
                         ]
                         data[column_selection_id.field_name] = new_value[0]
                 # Compute char path to transform in binary
@@ -602,9 +584,7 @@ class CodeGeneratorDbTable(models.Model):
                     # Update value with foreign key value
                     # Support active_test, some field can be not active from migration
                     new_id = (
-                        self.env[
-                            column_many2one_id.relation_table_id.model_name
-                        ]
+                        self.env[column_many2one_id.relation_table_id.model_name]
                         .with_context(active_test=False)
                         .search(
                             [
@@ -636,9 +616,7 @@ class CodeGeneratorDbTable(models.Model):
                         )
                     int_new_id = new_id.id
                     # TODO use real required
-                    if int_new_id is False and (
-                        column_many2one_id.field_required
-                    ):
+                    if int_new_id is False and (column_many2one_id.field_required):
                         raise ValueError(
                             "Model"
                             f" `{column_many2one_id.ir_model_field_id.model}`"
@@ -661,9 +639,7 @@ class CodeGeneratorDbTable(models.Model):
             if field_with_relation_ids:
                 for field in field_with_relation_ids:
                     # Find looping dependency
-                    related_columns_ids = self.env[
-                        "code.generator.db.column"
-                    ].search(
+                    related_columns_ids = self.env["code.generator.db.column"].search(
                         [
                             ("name", "=", field.relation_column),
                             ("m2o_table.name", "=", field.relation),
@@ -675,9 +651,7 @@ class CodeGeneratorDbTable(models.Model):
                     field.relation_column_id = related_columns_id.id
 
                     # Search in all columns of his table
-                    for (
-                        relate_column_id
-                    ) in related_columns_id.m2o_table.o2m_columns:
+                    for relate_column_id in related_columns_id.m2o_table.o2m_columns:
                         looping_related_columns_ids = self.env[
                             "code.generator.db.column"
                         ].search(
@@ -694,10 +668,7 @@ class CodeGeneratorDbTable(models.Model):
                                 ),
                             ]
                         )
-                        if (
-                            looping_related_columns_ids.m2o_table
-                            == field.m2o_table
-                        ):
+                        if looping_related_columns_ids.m2o_table == field.m2o_table:
                             _logger.info(
                                 "Find looping dependency from table"
                                 f" `{field.m2o_table.name}` column"
@@ -735,9 +706,7 @@ class CodeGeneratorDbTable(models.Model):
         while table_to_reorder_ids and i < max_loop:
             i += 1
             pos_order += 1
-            table_ordered_ids = table_ids.filtered(
-                lambda a: a.order_extract_data
-            )
+            table_ordered_ids = table_ids.filtered(lambda a: a.order_extract_data)
 
             for table_to_reorder_id in table_to_reorder_ids:
                 # TODO can we do many2many on same table? it's not working
@@ -775,15 +744,10 @@ class CodeGeneratorDbTable(models.Model):
     def add_one2many(table_ids, lst_model_dct):
         for table_id in table_ids:
             # table_id = table_ids.filtered(lambda a: a.model_name == dct_model.get("model"))
-            column_ids = table_id.o2m_columns.filtered(
-                lambda x: x.add_one2many
-            )
+            column_ids = table_id.o2m_columns.filtered(lambda x: x.add_one2many)
             for column_id in column_ids:
                 for dct_model in lst_model_dct:
-                    if (
-                        dct_model.get("model")
-                        == column_id.relation_table_id.model_name
-                    ):
+                    if dct_model.get("model") == column_id.relation_table_id.model_name:
                         # Validate no conflict name
                         lst_field_name = [
                             a[2].get("name") for a in dct_model.get("field_id")
@@ -802,9 +766,7 @@ class CodeGeneratorDbTable(models.Model):
                         while new_name_one2many in lst_field_name:
                             j += 1
                             if j == 1:
-                                new_name_one2many = (
-                                    f"{original_new_name_one2many}_ids"
-                                )
+                                new_name_one2many = f"{original_new_name_one2many}_ids"
                             else:
                                 new_name_one2many = (
                                     f"{original_new_name_one2many}_{j}_ids"
@@ -858,9 +820,7 @@ class CodeGeneratorDbTable(models.Model):
         return query + f" table_name = '{table_name}' "
 
     @staticmethod
-    def get_q_4constraints(
-        table_name, column_name, database, fkey=False, sgdb=None
-    ):
+    def get_q_4constraints(table_name, column_name, database, fkey=False, sgdb=None):
         """
         Function to obtain the SELECT query for a table constraints
         :param table_name:
@@ -999,7 +959,6 @@ class CodeGeneratorDbTable(models.Model):
             having_column_name = False
             lst_column_info = cr.fetchall()
             for column_info in lst_column_info:
-
                 column_name = column_info[3]
 
                 if column_name == "name":
@@ -1020,7 +979,6 @@ class CodeGeneratorDbTable(models.Model):
                 if (
                     m2o_db.accept_primary_key or not cr.fetchone()
                 ):  # if it is not a primary key
-
                     str_query_4_constraints_fkey = self.get_q_4constraints(
                         origin_table_name,
                         column_name,
@@ -1034,11 +992,7 @@ class CodeGeneratorDbTable(models.Model):
                     t_odoo_field_4insert = self.get_odoo_field_tuple_4insert(
                         column_name,
                         column_name.capitalize(),
-                        (
-                            "many2one"
-                            if is_m2o
-                            else self.get_odoo_ttype(column_info[7])
-                        ),
+                        ("many2one" if is_m2o else self.get_odoo_ttype(column_info[7])),
                         column_info[6] == "NO",
                     )
 
@@ -1056,15 +1010,11 @@ class CodeGeneratorDbTable(models.Model):
                         # else:
                         #     module_name, table_name = "comun", name_splitted[0]
                         t_odoo_field_4insert[2]["relation"] = table_name
-                        t_odoo_field_4insert[2][
-                            "relation_column"
-                        ] = column_name.lower()
+                        t_odoo_field_4insert[2]["relation_column"] = column_name.lower()
 
                     l_fields.append(t_odoo_field_4insert)
 
-            if not having_column_name and (
-                rec_name == "name" or rec_name is False
-            ):
+            if not having_column_name and (rec_name == "name" or rec_name is False):
                 # Force create field name if rec_name is "name" and missing name field
                 dct_temp_info = {}
                 if mark_temporary_field:
@@ -1165,12 +1115,9 @@ class CodeGeneratorDbTable(models.Model):
             )
             if False in model_created_fields:
                 raise ValueError(
-                    "One element is False in list of field"
-                    f" {model_created_fields}"
+                    "One element is False in list of field" f" {model_created_fields}"
                 )
-            query = (
-                f" SELECT {','.join(model_created_fields)} FROM {table_name} "
-            )
+            query = f" SELECT {','.join(model_created_fields)} FROM {table_name} "
             if limit:
                 query += f"LIMIT {limit} "
 
@@ -1185,9 +1132,7 @@ class CodeGeneratorDbTable(models.Model):
             raise ValidationError(TABLEDATAPROBLEM)
 
     def search_new_field_name(self, module_id, model_name, old_field_name):
-        update_ids = self.env[
-            "code.generator.db.update.migration.field"
-        ].search(
+        update_ids = self.env["code.generator.db.update.migration.field"].search(
             [
                 ("model_name", "=", model_name),
                 ("field_name", "=", old_field_name),
@@ -1224,9 +1169,9 @@ class CodeGeneratorDbTable(models.Model):
                     and field_id.get("relation") in dct_model.keys()
                 ):
                     contain_m2o = True
-                    dct_model_depend[model_id.get("model")][
-                        field_id.get("name")
-                    ] = dct_model[field_id.get("relation")]
+                    dct_model_depend[model_id.get("model")][field_id.get("name")] = (
+                        dct_model[field_id.get("relation")]
+                    )
 
             if not contain_m2o:
                 lst_model_ordered.append(model_id)
@@ -1248,9 +1193,7 @@ class CodeGeneratorDbTable(models.Model):
                     # TODO problem with double iteration, second iteration override it
                     dct_looping_model[model_name][field_name] = model_id
                     if not already_add_depend:
-                        dct_looping_model_unique[model_name][
-                            field_name
-                        ] = model_id
+                        dct_looping_model_unique[model_name][field_name] = model_id
                         continue
                     # Find information about model 1
                     for (
@@ -1260,9 +1203,9 @@ class CodeGeneratorDbTable(models.Model):
                         if already_model == child_depend:
                             break
 
-                    for _, _, field_info in dct_model_hold.get(
-                        model_id_name
-                    ).get("field_id"):
+                    for _, _, field_info in dct_model_hold.get(model_id_name).get(
+                        "field_id"
+                    ):
                         if field_info.get("name") == field_name:
                             field_info_1 = field_info
                             break
@@ -1293,13 +1236,8 @@ class CodeGeneratorDbTable(models.Model):
                         "dct_model_2": child_depend,
                     }
 
-                    if (
-                        dct_value
-                        not in dct_complete_looping_model[model_id_name]
-                    ):
-                        dct_complete_looping_model[model_id_name].append(
-                            dct_value
-                        )
+                    if dct_value not in dct_complete_looping_model[model_id_name]:
+                        dct_complete_looping_model[model_id_name].append(dct_value)
 
         # Remove dependency to remove looping
         for model_name, dct_model_id in dct_looping_model.items():
@@ -1338,9 +1276,7 @@ class CodeGeneratorDbTable(models.Model):
                     break
 
         if dct_model_hold:
-            _logger.error(
-                f"Cannot reorder all table dependency: {dct_model_hold}"
-            )
+            _logger.error(f"Cannot reorder all table dependency: {dct_model_hold}")
         # Remove field from model
         for (
             model_name,
@@ -1369,9 +1305,7 @@ class CodeGeneratorDbTable(models.Model):
                 f"Cannot find table_name '{table_name}' to get new model name."
             )
         else:
-            column_id = table_id.o2m_columns.filtered(
-                lambda a: a.name == column_name
-            )
+            column_id = table_id.o2m_columns.filtered(lambda a: a.name == column_name)
             if not column_id:
                 _logger.error(
                     f"Cannot find column '{column_name}' from table table_name"

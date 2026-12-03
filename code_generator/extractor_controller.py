@@ -19,9 +19,7 @@ class ExtractorController:
         self.env = module.env
         model_name = model_model.replace(".", "_")
         self.code_generator_id = None
-        self.model_id = self.env["ir.model"].search(
-            [("model", "=", model_model)]
-        )
+        self.model_id = self.env["ir.model"].search([("model", "=", model_model)])
         self.dct_model = defaultdict(dict)
         self.dct_field = defaultdict(dict)
         self.module_attr = defaultdict(dict)
@@ -81,10 +79,10 @@ class ExtractorController:
                     ]
                     if not module.template_module_path_generated_extension:
                         return
-                    relative_path_generated_module = module.template_module_path_generated_extension.replace(
-                        "'", ""
-                    ).replace(
-                        ", ", "/"
+                    relative_path_generated_module = (
+                        module.template_module_path_generated_extension.replace(
+                            "'", ""
+                        ).replace(", ", "/")
                     )
                     path_generated_module = os.path.normpath(
                         os.path.join(
@@ -109,9 +107,7 @@ class ExtractorController:
                                 token_js, lst_field_founded_name
                             )
                             # validate all the field exist in this model. If true, we find it! Suppose by default yes
-                            is_in_list = bool(
-                                lst_field_founded_name and lst_field_name
-                            )
+                            is_in_list = bool(lst_field_founded_name and lst_field_name)
                             # This can detect controller_feature model_show_item_individual
                             for field_name in lst_field_founded_name:
                                 if field_name == module.template_module_name:
@@ -120,23 +116,17 @@ class ExtractorController:
                                     is_in_list = False
                                     break
                     if is_in_list:
-                        if (
-                            module.template_generate_website_snippet_generic_model
-                        ):
+                        if module.template_generate_website_snippet_generic_model:
                             _logger.warning(
                                 "Not supported multiple model in portal"
                                 " controller about snippet."
                             )
                         else:
-                            module.template_generate_website_enable_javascript = (
-                                True
-                            )
+                            module.template_generate_website_enable_javascript = True
                             module.template_generate_website_snippet_generic_model = (
                                 self.var_model
                             )
-                            module.template_generate_website_snippet_controller_feature = (
-                                "model_show_item_individual"
-                            )
+                            module.template_generate_website_snippet_controller_feature = "model_show_item_individual"
             else:
                 _logger.warning("Not support extraction multiple snippet.")
 
@@ -153,9 +143,7 @@ class ExtractorController:
                     token.get("expression"), lst_field_name
                 )
             elif token.get("type") == "CallExpression":
-                self.recursive_search_field_text(
-                    token.get("arguments"), lst_field_name
-                )
+                self.recursive_search_field_text(token.get("arguments"), lst_field_name)
                 return self.recursive_search_field_text(
                     token.get("callee"), lst_field_name
                 )
@@ -168,12 +156,8 @@ class ExtractorController:
                     token.get("body"), lst_field_name
                 )
             elif token.get("type") == "AssignmentExpression":
-                self.recursive_search_field_text(
-                    token.get("right"), lst_field_name
-                )
-                self.recursive_search_field_text(
-                    token.get("left"), lst_field_name
-                )
+                self.recursive_search_field_text(token.get("right"), lst_field_name)
+                self.recursive_search_field_text(token.get("left"), lst_field_name)
                 return
             elif token.get("type") == "ObjectExpression":
                 return self.recursive_search_field_text(
@@ -199,9 +183,7 @@ class ExtractorController:
                     token.get("declarations"), lst_field_name
                 )
             elif token.get("type") == "MemberExpression":
-                self.recursive_search_field_text(
-                    token.get("property"), lst_field_name
-                )
+                self.recursive_search_field_text(token.get("property"), lst_field_name)
                 return self.recursive_search_field_text(
                     token.get("object"), lst_field_name
                 )

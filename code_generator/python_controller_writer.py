@@ -73,6 +73,4 @@ class PythonControllerWriter:
 
             l_model = out.split("\n")
 
-            self._code_generator_data.write_file_lst_content(
-                file_path, l_model
-            )
+            self._code_generator_data.write_file_lst_content(file_path, l_model)

@@ -25,8 +25,7 @@ class ExtractorModule:
         self.py_filename = ""
         if not module.template_module_path_generated_extension:
             _logger.warning(
-                f"The variable template_module_path_generated_extension is"
-                f" empty."
+                f"The variable template_module_path_generated_extension is" f" empty."
             )
             return
         if not self.model_id:
@@ -34,9 +33,9 @@ class ExtractorModule:
             return
 
         relative_path_generated_module = (
-            module.template_module_path_generated_extension.replace(
-                "'", ""
-            ).replace(", ", "/")
+            module.template_module_path_generated_extension.replace("'", "").replace(
+                ", ", "/"
+            )
         )
         if relative_path_generated_module == module.path_sync_code:
             template_directory = os.path.normpath(
@@ -101,10 +100,7 @@ class ExtractorModule:
             if depends:
                 if type(depends) is list:
                     module.add_module_dependency_template(depends)
-                    if (
-                        model_model
-                        in module.template_inherit_model_name.split(";")
-                    ):
+                    if model_model in module.template_inherit_model_name.split(";"):
                         # Inherit model, need it for code_generator
                         module.add_module_dependency(depends)
                 else:
@@ -157,9 +153,7 @@ class ExtractorModule:
                 f_lines = source.read()
                 # TODO use ast.parse(f_lines, type_comments=True), need python 3.8
                 f_ast = ast.parse(f_lines)
-                class_model_ast, next_model_ast = self.search_class_model(
-                    f_ast
-                )
+                class_model_ast, next_model_ast = self.search_class_model(f_ast)
                 if class_model_ast:
                     extract_file = ExtractorModuleFile(
                         module,
@@ -197,8 +191,7 @@ class ExtractorModule:
                             type(node.value) is ast.Constant
                             and node.value.value == self.model
                             or type(node.value) is ast.List
-                            and self.model
-                            in [a.value for a in node.value.elts]
+                            and self.model in [a.value for a in node.value.elts]
                         ):
                             find_children = children
                             break

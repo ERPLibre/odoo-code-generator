@@ -29,9 +29,7 @@ class CodeGeneratorWriter(models.Model):
         cw.emit("_logger = logging.getLogger(__name__)")
         cw.emit()
         cw.emit("# TODO don't forget to increase memory")
-        cw.emit(
-            "# --limit-memory-soft=8589934592 --limit-memory-hard=10737418240"
-        )
+        cw.emit("# --limit-memory-soft=8589934592 --limit-memory-hard=10737418240")
         cw.emit()
         cw.emit(f"HOST = '{db_id.host}'")
         cw.emit(f"PORT = '{db_id.port}'")
@@ -68,10 +66,7 @@ class CodeGeneratorWriter(models.Model):
     def code_write_hook_inherit(self, cw, module, method_name):
         super().code_write_hook_inherit(cw, module, method_name)
 
-        if (
-            not module.migrate_from_db_server
-            and method_name != "post_init_hook"
-        ):
+        if not module.migrate_from_db_server and method_name != "post_init_hook":
             return
         # TODO duplicate data, maybe
         table_ids = module.migrate_db_server_relation_table_ids
@@ -111,15 +106,11 @@ class CodeGeneratorWriter(models.Model):
                 cw.emit('print(f"\\t{err}")')
 
     def write_extra_extra_function_hook(self, module, cw):
-        super(CodeGeneratorWriter, self).write_extra_extra_function_hook(
-            module, cw
-        )
+        super(CodeGeneratorWriter, self).write_extra_extra_function_hook(module, cw)
         if not module.migrate_db_server_relation_table_ids:
             return
         db_id = module.migrate_db_server_relation_table_ids[0].m2o_db
-        prefix_database = (
-            ".dbo" if db_id.m2o_dbtype_name == "SQLServer" else ""
-        )
+        prefix_database = ".dbo" if db_id.m2o_dbtype_name == "SQLServer" else ""
 
         # Get all table with data
         table_ids = module.migrate_db_server_relation_table_ids
@@ -144,9 +135,7 @@ class CodeGeneratorWriter(models.Model):
                 cw.emit()
                 cw.emit("# Path of the backup")
                 cw.emit("self.source_code_path = BACKUP_PATH")
-                cw.emit(
-                    'self.logo_path = f"{self.source_code_path}/images/logo"'
-                )
+                cw.emit('self.logo_path = f"{self.source_code_path}/images/logo"')
                 cw.emit("# Table into cache")
                 for table_id in table_ids:
                     cw.emit(f"self.dct_{table_id.model_name} = {{}}")
@@ -223,9 +212,7 @@ class CodeGeneratorWriter(models.Model):
                         cw.emit("self.lst_warning.append(msg)")
                         cw.emit("continue")
                     cw.emit()
-                    cw.emit(
-                        "_logger.info(f\"Import in cache table '{table}'\")"
-                    )
+                    cw.emit("_logger.info(f\"Import in cache table '{table}'\")")
                     cw.emit(
                         'str_query = f"""SELECT COLUMN_NAME FROM'
                         " {self.db_name}.INFORMATION_SCHEMA.COLUMNS WHERE"
@@ -298,8 +285,7 @@ class CodeGeneratorWriter(models.Model):
                     cw.emit('model_name = "res.partner"')
                     cw.emit()
                     cw.emit(
-                        f"for i, {table_id.model_name} in"
-                        f" enumerate({var_lst_tbl}):"
+                        f"for i, {table_id.model_name} in" f" enumerate({var_lst_tbl}):"
                     )
                     with cw.indent():
                         cw.emit("if DEBUG_LIMIT and i > LIMIT:")
@@ -307,9 +293,7 @@ class CodeGeneratorWriter(models.Model):
                             cw.emit("break")
                         cw.emit()
                         cw.emit(f'pos_id = f"{{i}}/{{len({var_lst_tbl})}}"')
-                        cw.emit(
-                            "# TODO update variable name from database table"
-                        )
+                        cw.emit("# TODO update variable name from database table")
                         cw.emit(f"obj_id_i = {table_id.model_name}.ID")
                         cw.emit(f"# name = {table_id.model_name}.Name")
                         cw.emit(f"name = ''")
@@ -320,8 +304,7 @@ class CodeGeneratorWriter(models.Model):
                         cw.emit("}")
                         cw.emit()
                         cw.emit(
-                            "obj_res_partner_id ="
-                            " env[model_name].create([value])"
+                            "obj_res_partner_id =" " env[model_name].create([value])"
                         )
                         cw.emit()
                         cw.emit(

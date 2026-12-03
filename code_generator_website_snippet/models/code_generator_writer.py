@@ -7,9 +7,11 @@ import os
 from code_writer import CodeWriter
 from lxml import etree as ET
 from lxml.builder import E
+
 from odoo import api, fields, models, modules, tools
-from odoo.addons.code_generator import code_generator_data
 from odoo.models import MAGIC_COLUMNS
+
+from odoo.addons.code_generator import code_generator_data
 
 _logger = logging.getLogger(__name__)
 
@@ -62,9 +64,7 @@ class CodeGeneratorWriter(models.Model):
             # Controller
             if code_generator_snippet_id.enable_javascript:
                 # model_show_item_list
-                key_controller_name = (
-                    code_generator_snippet_id.controller_feature
-                )
+                key_controller_name = code_generator_snippet_id.controller_feature
                 if (
                     code_generator_snippet_id.controller_feature
                     == "model_show_item_list"
@@ -78,9 +78,7 @@ class CodeGeneratorWriter(models.Model):
                 self._set_website_snippet_static_javascript_file(
                     code_generator_snippet_id
                 )
-            self._set_website_snippet_static_scss_file(
-                code_generator_snippet_id
-            )
+            self._set_website_snippet_static_scss_file(code_generator_snippet_id)
 
         super(CodeGeneratorWriter, self).get_lst_file_generate(
             module, python_controller_writer
@@ -112,14 +110,10 @@ class CodeGeneratorWriter(models.Model):
         python_controller_writer.add_controller(
             file_path,
             lst_header,
-            self._cb_set_website_snippet_controller_file(
-                code_generator_snippet_id
-            ),
+            self._cb_set_website_snippet_controller_file(code_generator_snippet_id),
         )
 
-    def _cb_set_website_snippet_controller_file(
-        self, code_generator_snippet_id
-    ):
+    def _cb_set_website_snippet_controller_file(self, code_generator_snippet_id):
         def _cb(module, cw):
             if (
                 code_generator_snippet_id.controller_feature
@@ -133,9 +127,7 @@ class CodeGeneratorWriter(models.Model):
                     )
                     cw.emit("def get_last_item(self):")
                     with cw.indent():
-                        lst_model_search = (
-                            code_generator_snippet_id.get_model_list()
-                        )
+                        lst_model_search = code_generator_snippet_id.get_model_list()
                         lst_model_id_search = []
                         for s_model in lst_model_search:
                             model_id = self.env["ir.model"].search(
@@ -144,9 +136,7 @@ class CodeGeneratorWriter(models.Model):
                             if model_id:
                                 lst_model_id_search.append(model_id[0])
                             else:
-                                _logger.warning(
-                                    f"Model not existing : {s_model}"
-                                )
+                                _logger.warning(f"Model not existing : {s_model}")
                         for model_id in lst_model_id_search:
                             cw.emit(
                                 "data_id ="
@@ -176,15 +166,10 @@ class CodeGeneratorWriter(models.Model):
                             cw.emit("return dct_value")
                 else:
                     _logger.error("Cannot support empty snippet model_name.")
-            elif (
-                code_generator_snippet_id.controller_feature
-                == "model_show_item_list"
-            ):
+            elif code_generator_snippet_id.controller_feature == "model_show_item_list":
                 if code_generator_snippet_id.model_name:
                     lst_model_name = code_generator_snippet_id.get_model_list()
-                    lst_url_get_page = (
-                        code_generator_snippet_id.get_url_get_page()
-                    )
+                    lst_url_get_page = code_generator_snippet_id.get_url_get_page()
                     lst_var_ids = code_generator_snippet_id.get_model_var_ids()
                     lst_var_id = code_generator_snippet_id.get_model_var_id()
                     lst_var_s = code_generator_snippet_id.get_model_var_s()
@@ -194,9 +179,7 @@ class CodeGeneratorWriter(models.Model):
                     lst_model_short_name_id = (
                         code_generator_snippet_id.get_model_var_id()
                     )
-                    lst_model_short_name = (
-                        code_generator_snippet_id.get_model_var()
-                    )
+                    lst_model_short_name = code_generator_snippet_id.get_model_var()
                     lst_var_class_name = (
                         code_generator_snippet_id.get_model_var_class_name()
                     )
@@ -225,8 +208,7 @@ class CodeGeneratorWriter(models.Model):
                             )
                             cw.emit()
                             cw.emit(
-                                f"{lst_var_class_name[i]} ="
-                                f' env["{s_model_name}"]'
+                                f"{lst_var_class_name[i]} =" f' env["{s_model_name}"]'
                             )
                             cw.emit(f"if {lst_model_short_name[i]}:")
                             with cw.indent():
@@ -261,14 +243,12 @@ class CodeGeneratorWriter(models.Model):
                     cw.emit(f"def get_{model_short_name_list}(self):")
                     with cw.indent():
                         cw.emit(
-                            "env ="
-                            " request.env(context=dict(request.env.context))"
+                            "env =" " request.env(context=dict(request.env.context))"
                         )
                         cw.emit()
                         for i, s_model_name in enumerate(lst_model_name):
                             cw.emit(
-                                f"{lst_var_class_name[i]} ="
-                                f' env["{s_model_name}"]'
+                                f"{lst_var_class_name[i]} =" f' env["{s_model_name}"]'
                             )
                             with cw.block(
                                 before=(
@@ -304,9 +284,7 @@ class CodeGeneratorWriter(models.Model):
                             )
                             cw.emit("_t = humanize.i18n.activate('fr_FR')")
                             for i, s_model_name in enumerate(lst_model_name):
-                                cw.emit(
-                                    f"for {lst_var_id[i]} in {lst_var_s[i]}:"
-                                )
+                                cw.emit(f"for {lst_var_id[i]} in {lst_var_s[i]}:")
                                 with cw.indent():
                                     cw.emit(
                                         "diff_time = timedate_now -"
@@ -341,8 +319,7 @@ class CodeGeneratorWriter(models.Model):
                         cw.emit("# Render page")
                         with cw.block(
                             before=(
-                                "return"
-                                ' request.env["ir.ui.view"].render_template'
+                                "return" ' request.env["ir.ui.view"].render_template'
                             ),
                             delim=("(", ")"),
                         ):
@@ -371,9 +348,7 @@ class CodeGeneratorWriter(models.Model):
 
         return _cb
 
-    def _set_website_snippet_static_javascript_file(
-        self, code_generator_snippet_id
-    ):
+    def _set_website_snippet_static_javascript_file(self, code_generator_snippet_id):
         """
         Function to set the module hook file
         :param code_generator_snippet_id:
@@ -390,10 +365,7 @@ class CodeGeneratorWriter(models.Model):
         url = ""
         header_event_list = ""
 
-        if (
-            code_generator_snippet_id.controller_feature
-            == "model_show_item_individual"
-        ):
+        if code_generator_snippet_id.controller_feature == "model_show_item_individual":
             cw_before_empty_data.emit("self._$loadedContent = $(data);")
             cw_before_empty_data.emit()
             cw_inside_empty_data.emit()
@@ -402,16 +374,12 @@ class CodeGeneratorWriter(models.Model):
                 ' DATA");'
             )
             if code_generator_snippet_id.model_name:
-                lst_model_search = code_generator_snippet_id.model_name.split(
-                    ";"
-                )
+                lst_model_search = code_generator_snippet_id.model_name.split(";")
             else:
                 lst_model_search = []
             lst_model_id_search = []
             for s_model in lst_model_search:
-                model_id = self.env["ir.model"].search(
-                    [("model", "=", s_model)]
-                )
+                model_id = self.env["ir.model"].search([("model", "=", s_model)])
                 if model_id:
                     lst_model_id_search.append(model_id[0])
                 else:
@@ -432,13 +400,8 @@ class CodeGeneratorWriter(models.Model):
             url = f"/{code_generator_snippet_id.code_generator_id.name}/get_last_item"
             header_event_list = """this._eventList = this.$('.container');
             this._originalContent = this._eventList[0].outerHTML;"""
-            cw_destroy.emit(
-                "this._eventList.replaceWith(this._originalContent);"
-            )
-        elif (
-            code_generator_snippet_id.controller_feature
-            == "model_show_item_list"
-        ):
+            cw_destroy.emit("this._eventList.replaceWith(this._originalContent);")
+        elif code_generator_snippet_id.controller_feature == "model_show_item_list":
             if code_generator_snippet_id.model_name:
                 cw.emit("self._$loadedContent = $(data);")
                 cw.emit("self._eventList.replaceWith(self._$loadedContent);")
@@ -488,9 +451,7 @@ class CodeGeneratorWriter(models.Model):
 
         start: function () {
             let self = this;
-            """
-            + header_event_list
-            + """
+            """ + header_event_list + """
             let def = this._rpc({route: '"""
             f"{url}"
             """'}).then(function (data) {
@@ -560,12 +521,8 @@ class CodeGeneratorWriter(models.Model):
         )
         if not code_generator_snippet_ids:
             return
-        self._set_xml_views_file_snippet(
-            [a for a in code_generator_snippet_ids]
-        )
-        self._set_xml_views_file_website(
-            [a for a in code_generator_snippet_ids]
-        )
+        self._set_xml_views_file_snippet([a for a in code_generator_snippet_ids])
+        self._set_xml_views_file_website([a for a in code_generator_snippet_ids])
 
     def _create_generic_html_field_model(
         self, model_name, lst_xml, lst_xml_small, s_class_extra
@@ -579,9 +536,7 @@ class CodeGeneratorWriter(models.Model):
             return
         for field_id in model_id.field_id:
             if field_id.name not in MAGIC_FIELDS:
-                s_value = E.div(
-                    {"class": f"{s_class_extra}{field_id.name}_value"}
-                )
+                s_value = E.div({"class": f"{s_class_extra}{field_id.name}_value"})
                 s_label = E.b({}, f"{field_id.name}: ")
                 lst_xml_small.append(s_label)
                 lst_xml_small.append(s_value)
@@ -627,9 +582,7 @@ class CodeGeneratorWriter(models.Model):
                         {},
                         E.img(
                             {
-                                "t-if": (
-                                    f"{model_short_name_under}.{field_id.name}"
-                                ),
+                                "t-if": (f"{model_short_name_under}.{field_id.name}"),
                                 "t-att-src": f"image_data_uri({model_short_name_under}.{field_id.name})",
                                 "alt": field_id.name,
                                 "class": "img img-fluid d-block mx-auto",
@@ -667,13 +620,9 @@ class CodeGeneratorWriter(models.Model):
                 else:
                     xml_item = E.p(
                         {
-                            "t-if": (
-                                f"{model_short_name_under}.{field_id.name}"
-                            ),
+                            "t-if": (f"{model_short_name_under}.{field_id.name}"),
                             "class": "o_default_snippet_text",
-                            "t-field": (
-                                f"{model_short_name_under}.{field_id.name}"
-                            ),
+                            "t-field": (f"{model_short_name_under}.{field_id.name}"),
                         }
                     )
                 lst_xml.append(xml_item)
@@ -720,15 +669,11 @@ class CodeGeneratorWriter(models.Model):
                         {
                             "class": "col-lg-12 s_text pt16 pb16",
                             "data-name": "Text",
-                            "t-if": (
-                                f"{model_short_name_under}.{field_id.name}"
-                            ),
+                            "t-if": (f"{model_short_name_under}.{field_id.name}"),
                         },
                         E.img(
                             {
-                                "t-if": (
-                                    f"{model_short_name_under}.{field_id.name}"
-                                ),
+                                "t-if": (f"{model_short_name_under}.{field_id.name}"),
                                 "t-att-src": f"image_data_uri({model_short_name_under}.{field_id.name})",
                                 "alt": field_id.name,
                                 "class": "img img-fluid d-block mx-auto",
@@ -740,9 +685,7 @@ class CodeGeneratorWriter(models.Model):
                         {
                             "class": "col-lg-12 s_text pt16 pb16",
                             "data-name": "Text",
-                            "t-if": (
-                                f"{model_short_name_under}.{field_id.name}"
-                            ),
+                            "t-if": (f"{model_short_name_under}.{field_id.name}"),
                         },
                         E.p(
                             {
@@ -763,9 +706,7 @@ class CodeGeneratorWriter(models.Model):
                         {
                             "class": "col-lg-12 s_text pt16 pb16",
                             "data-name": "Text",
-                            "t-if": (
-                                f"{model_short_name_under}.{field_id.name}"
-                            ),
+                            "t-if": (f"{model_short_name_under}.{field_id.name}"),
                         },
                         E.p(
                             {
@@ -788,9 +729,7 @@ class CodeGeneratorWriter(models.Model):
                         {
                             "class": "col-lg-12 s_text pt16 pb16",
                             "data-name": "Text",
-                            "t-if": (
-                                f"{model_short_name_under}.{field_id.name}"
-                            ),
+                            "t-if": (f"{model_short_name_under}.{field_id.name}"),
                         },
                         E.p(
                             {
@@ -858,14 +797,9 @@ class CodeGeneratorWriter(models.Model):
             lst_s_value = []
             if snippet_id.enable_javascript:
                 s_class_extra = (
-                    "text-center "
-                    if snippet_id.snippet_type != "content"
-                    else ""
+                    "text-center " if snippet_id.snippet_type != "content" else ""
                 )
-                if (
-                    snippet_id.controller_feature
-                    == "model_show_item_individual"
-                ):
+                if snippet_id.controller_feature == "model_show_item_individual":
                     if not snippet_id.model_name:
                         _logger.error(
                             "Snippet controller_feature"
@@ -873,9 +807,7 @@ class CodeGeneratorWriter(models.Model):
                         )
                     else:
                         s_value = E.h3(
-                            {
-                                "class": f"o_loading_{snippet_id.module_snippet_name}"
-                            },
+                            {"class": f"o_loading_{snippet_id.module_snippet_name}"},
                             "LOADING...",
                         )
                         lst_row_value.append(s_value)
@@ -925,8 +857,7 @@ class CodeGeneratorWriter(models.Model):
                     )
                 else:
                     lst_row = [
-                        E.div({"class": "row mt16 mb16"}, a)
-                        for a in lst_s_value
+                        E.div({"class": "row mt16 mb16"}, a) for a in lst_s_value
                     ]
 
                     e_section = E.section(
@@ -957,9 +888,7 @@ class CodeGeneratorWriter(models.Model):
             template_xml = E.template(
                 {
                     "id": xml_id,
-                    "name": snippet_id.module_snippet_name.replace(
-                        "_", " "
-                    ).title(),
+                    "name": snippet_id.module_snippet_name.replace("_", " ").title(),
                 },
                 e_section,
             )
@@ -1062,9 +991,7 @@ class CodeGeneratorWriter(models.Model):
         lst_xpath = []
         if lst_link:
             lst_xpath.append(
-                E.xpath(
-                    {"expr": "//link[last()]", "position": "after"}, *lst_link
-                )
+                E.xpath({"expr": "//link[last()]", "position": "after"}, *lst_link)
             )
         if lst_script:
             lst_xpath.append(
@@ -1107,12 +1034,8 @@ class CodeGeneratorWriter(models.Model):
                     snippet_id.get_model_var_prefix_associate_var()
                 )
                 lst_url_get_page = snippet_id.get_url_get_page()
-                lst_var_xml_id_unit_name = (
-                    snippet_id.get_snippet_xml_id_unit_name()
-                )
-                lst_var_xml_name_title = (
-                    snippet_id.get_snippet_xml_name_title()
-                )
+                lst_var_xml_id_unit_name = snippet_id.get_snippet_xml_id_unit_name()
+                lst_var_xml_name_title = snippet_id.get_snippet_xml_name_title()
                 lst_model_short_name_id = snippet_id.get_model_var_id()
 
                 if snippet_id.model_name:
@@ -1162,9 +1085,7 @@ class CodeGeneratorWriter(models.Model):
 
         if lst_template_xml:
             module_file = E.odoo({}, *lst_template_xml)
-            data_file_path = os.path.join(
-                cg_data.templates_path, "website.xml"
-            )
+            data_file_path = os.path.join(cg_data.templates_path, "website.xml")
             result = XML_VERSION_HEADER.encode("utf-8") + ET.tostring(
                 module_file, pretty_print=True
             )
@@ -1215,9 +1136,7 @@ class CodeGeneratorWriter(models.Model):
                                     # <div class="col-lg-12 s_title pt16 pb16" style="text-align: center;">
                                     E.div(
                                         {
-                                            "class": (
-                                                "col-lg-12 s_title pt16 pb16"
-                                            ),
+                                            "class": ("col-lg-12 s_title pt16 pb16"),
                                             "style": "text-align: center;",
                                         },
                                         # <h1 class="s_title_default">
@@ -1251,9 +1170,7 @@ class CodeGeneratorWriter(models.Model):
                             # <span class="s_parallax_bg oe_img_bg oe_custom_bg" style="background-image: url('/web/image/website.s_cover_default_image'); background-position: 50% 0;"/>
                             E.span(
                                 {
-                                    "class": (
-                                        "s_parallax_bg oe_img_bg oe_custom_bg"
-                                    ),
+                                    "class": ("s_parallax_bg oe_img_bg oe_custom_bg"),
                                     "style": (
                                         "background-image:"
                                         " url('/web/image/website.s_cover_default_image');"
@@ -1326,8 +1243,7 @@ class CodeGeneratorWriter(models.Model):
                             {
                                 "t-if": model_short_name_under,
                                 "t-att-href": (
-                                    f"'{url_unit}%d' %"
-                                    f" {model_short_name_under}.id"
+                                    f"'{url_unit}%d' %" f" {model_short_name_under}.id"
                                 ),
                             },
                             # <div class="col-lg-12 pt16 pb16" data-name="Box">

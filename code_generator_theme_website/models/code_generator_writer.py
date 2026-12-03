@@ -10,9 +10,11 @@ from collections import defaultdict
 from code_writer import CodeWriter
 from lxml import etree as ET
 from lxml.builder import E
+
 from odoo import api, fields, models
-from odoo.addons.code_generator import code_generator_data
 from odoo.models import MAGIC_COLUMNS
+
+from odoo.addons.code_generator import code_generator_data
 
 BREAK_LINE = ["\n"]
 BREAK_LINE_OFF = "\n"
@@ -54,9 +56,7 @@ class CodeGeneratorWriter(models.Model):
                 E.field(
                     {
                         "name": "action_id",
-                        "ref": dct_associate_data.get(
-                            action_todo.action_id.name
-                        ),
+                        "ref": dct_associate_data.get(action_todo.action_id.name),
                     }
                 ),
                 E.field({"name": "state"}, action_todo.state),
@@ -69,9 +69,7 @@ class CodeGeneratorWriter(models.Model):
             lst_record_xml.append(record_xml)
 
         module_file = E.odoo({}, *lst_record_xml)
-        data_file_path = os.path.join(
-            cg_data.data_path, f"{module.name}_data.xml"
-        )
+        data_file_path = os.path.join(cg_data.data_path, f"{module.name}_data.xml")
         result = XML_VERSION_HEADER.encode("utf-8") + ET.tostring(
             module_file, pretty_print=True
         )
@@ -108,9 +106,7 @@ class CodeGeneratorWriter(models.Model):
         ]
 
         lst_xpath = [
-            E.xpath(
-                {"expr": "//link[last()]", "position": "after"}, *lst_link
-            ),
+            E.xpath({"expr": "//link[last()]", "position": "after"}, *lst_link),
         ]
         template_xml = E.template(
             {
@@ -174,18 +170,14 @@ class CodeGeneratorWriter(models.Model):
             cw.emit(str_line)
 
         cw.emit()
-        cw.emit(
-            f"class {self._get_class_name(module.name)}(models.AbstractModel):"
-        )
+        cw.emit(f"class {self._get_class_name(module.name)}(models.AbstractModel):")
         with cw.indent():
             cw.emit("_inherit = 'theme.utils'")
         cw.emit()
         with cw.indent():
             cw.emit(f"def _{module.name}_post_copy(self, mod):")
             with cw.indent():
-                cw.emit(
-                    "self.disable_view('website_theme_install.customize_modal')"
-                )
+                cw.emit("self.disable_view('website_theme_install.customize_modal')")
 
         file_path = os.path.join(cg_data.models_path, f"{module.name}.py")
 

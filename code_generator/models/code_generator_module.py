@@ -7,7 +7,9 @@ import os
 
 import lxml
 from docutils.core import publish_string
+
 from odoo import api, fields, models, modules, tools
+
 from odoo.addons.base.models.ir_module import MyWriter
 
 _logger = logging.getLogger(__name__)
@@ -272,9 +274,7 @@ class CodeGeneratorModule(models.Model):
         if os.path.isdir(sibling):
             return sibling
         # Cannot find sibling template, use this working repo directory instead
-        return os.path.normpath(
-            os.path.join(os.path.dirname(__file__), "..", "..")
-        )
+        return os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
     path_sync_code = fields.Char(
         string="Directory",
@@ -289,9 +289,9 @@ class CodeGeneratorModule(models.Model):
     def _fill_template_module_id(self):
         for module_id in self:
             if module_id.template_module_name:
-                module_id.template_module_id = self.env[
-                    "ir.module.module"
-                ].search([("name", "=", module_id.template_module_name)])
+                module_id.template_module_id = self.env["ir.module.module"].search(
+                    [("name", "=", module_id.template_module_name)]
+                )
             else:
                 module_id.template_module_id = False
 
@@ -346,16 +346,10 @@ class CodeGeneratorModule(models.Model):
         for module in self:
             module.o2m_model_access = module.o2m_models.mapped("access_ids")
             module.o2m_model_rules = module.o2m_models.mapped("rule_ids")
-            module.o2m_model_constraints = module.o2m_models.mapped(
-                "o2m_constraints"
-            )
+            module.o2m_model_constraints = module.o2m_models.mapped("o2m_constraints")
             module.o2m_model_views = module.o2m_models.mapped("view_ids")
-            module.o2m_model_act_window = module.o2m_models.mapped(
-                "o2m_act_window"
-            )
-            module.o2m_model_act_server = module.o2m_models.mapped(
-                "o2m_server_action"
-            )
+            module.o2m_model_act_window = module.o2m_models.mapped("o2m_act_window")
+            module.o2m_model_act_server = module.o2m_models.mapped("o2m_server_action")
             module.o2m_model_server_constrains = module.o2m_models.mapped(
                 "o2m_server_constrains"
             )
@@ -415,9 +409,7 @@ class CodeGeneratorModule(models.Model):
                 # path = modules.get_module_resource(
                 #     path_parts[0], *path_parts[1:]
                 # )
-                path = modules.get_module_resource(
-                    path_parts[1], *path_parts[2:]
-                )
+                path = modules.get_module_resource(path_parts[1], *path_parts[2:])
             else:
                 path = modules.module.get_module_icon(module.name)
                 path = path[1:]
@@ -440,8 +432,7 @@ class CodeGeneratorModule(models.Model):
             for field_name, field_info in dct_field.items():
                 if (
                     field_info.get("is_show_whitelist_model_inherit") is None
-                    and field_info.get("is_hide_blacklist_model_inherit")
-                    is None
+                    and field_info.get("is_hide_blacklist_model_inherit") is None
                 ):
                     field_info["is_show_whitelist_model_inherit"] = True
         model_id = self.env["ir.model"].search([("model", "=", model_model)])
@@ -474,9 +465,7 @@ class CodeGeneratorModule(models.Model):
                                 field_info,
                                 value_ir_model_fields,
                             )
-                        self.env["ir.model.fields"].create(
-                            [value_ir_model_fields]
-                        )
+                        self.env["ir.model.fields"].create([value_ir_model_fields])
                     else:
                         # Support model of code generator or model already existing (like inherit)
                         value_ir_model_fields = {
@@ -765,9 +754,7 @@ class CodeGeneratorModule(models.Model):
         # The manual models of the generator go with it, tables included.
         # The models defined by Python code stay: ir.model.m2o_module is
         # "set null", so they only lose their link.
-        o2m_models = self.mapped("o2m_models").filtered(
-            lambda m: m.state == "manual"
-        )
+        o2m_models = self.mapped("o2m_models").filtered(lambda m: m.state == "manual")
         if o2m_models:
             o2m_models.mapped("view_ids").unlink()
             # TODO need to support logic unlink depend from interdependency

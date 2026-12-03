@@ -149,10 +149,7 @@ class IrModelFields(models.Model):
     code_generator_calendar_view_sequence = fields.Integer(
         string="calendar view sequence",
         default=-1,
-        help=(
-            "Sequence to write this field in calendar view from Code"
-            " Generator."
-        ),
+        help=("Sequence to write this field in calendar view from Code" " Generator."),
     )
 
     code_generator_compute = fields.Char(
@@ -164,8 +161,7 @@ class IrModelFields(models.Model):
         string="Form simple view sequence",
         default=-1,
         help=(
-            "Sequence to write this field in form simple view from Code"
-            " Generator."
+            "Sequence to write this field in form simple view from Code" " Generator."
         ),
     )
 
@@ -188,9 +184,7 @@ class IrModelFields(models.Model):
     code_generator_kanban_view_sequence = fields.Integer(
         string="Kanban view sequence",
         default=-1,
-        help=(
-            "Sequence to write this field in kanban view from Code Generator."
-        ),
+        help=("Sequence to write this field in kanban view from Code Generator."),
     )
 
     code_generator_pivot_view_sequence = fields.Integer(
@@ -208,9 +202,7 @@ class IrModelFields(models.Model):
     code_generator_search_view_sequence = fields.Integer(
         string="search view sequence",
         default=-1,
-        help=(
-            "Sequence to write this field in search view from Code Generator."
-        ),
+        help=("Sequence to write this field in search view from Code Generator."),
     )
 
     # This is used to choose order to show field in model
@@ -240,8 +232,7 @@ class IrModelFields(models.Model):
     comment_before = fields.Char(
         string="Comment before field",
         help=(
-            "Will show comment before writing field in python. Support"
-            " multiline."
+            "Will show comment before writing field in python. Support" " multiline."
         ),
     )
 
@@ -364,8 +355,7 @@ class IrModelFields(models.Model):
     is_show_whitelist_model_inherit = fields.Boolean(
         string="Show in whitelist model inherit",
         help=(
-            "If a field in model is in whitelist, will be show in generated"
-            " model."
+            "If a field in model is in whitelist, will be show in generated" " model."
         ),
     )
 
@@ -459,17 +449,13 @@ class IrModelFields(models.Model):
                         for a in self.code_generator_ir_model_fields_ids
                     ]
                 )
-                lst_field = [
-                    a.name for a in self.code_generator_ir_model_fields_ids
-                ]
+                lst_field = [a.name for a in self.code_generator_ir_model_fields_ids]
                 raise Exception(
                     f"Cannot compute multiple field. In model {lst_model},"
                     f" List of field: {lst_field}"
                 )
             else:
-                return (
-                    self.code_generator_ir_model_fields_ids.code_generator_compute
-                )
+                return self.code_generator_ir_model_fields_ids.code_generator_compute
         return self.code_generator_compute
 
     def get_selection(self):
@@ -508,17 +494,13 @@ class IrModelFields(models.Model):
         if not return_value:
             return_value = self.env[self.model]._fields[self.name].selection
             if isinstance(return_value, types.FunctionType):
-                source_code = (
-                    inspect.getsource(return_value).strip().strip(",")
-                )
+                source_code = inspect.getsource(return_value).strip().strip(",")
                 selection_equal_str = "selection="
                 # Clean variable assignment if exist
                 pos = source_code.find(" = fields.Selection(")
                 if pos > 0:
                     source_code = source_code[pos + 3 :].strip()
-                    return_value = self._extract_lambda_in_selection(
-                        source_code
-                    )
+                    return_value = self._extract_lambda_in_selection(source_code)
                 elif selection_equal_str in source_code:
                     return_value = source_code[
                         source_code.find(selection_equal_str)
