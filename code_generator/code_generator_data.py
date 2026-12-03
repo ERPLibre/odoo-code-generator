@@ -458,28 +458,34 @@ class CodeGeneratorData:
 
             lst_module.sort()
 
-            cw = CodeWriter()
+            lst_line = []
+            if component:
+                lst_line = [f"from . import {module}" for module in lst_module]
+            elif lst_module:
+                lst_line = [f"from . import {', '.join(lst_module)}"]
+            lst_line += self._dct_extra_module_init_path.get(component, [])
 
             if cg_module.license == "AGPL-3":
-                cw.emit(
-                    "# License AGPL-3.0 or later" " (https://www.gnu.org/licenses/agpl)"
+                licence_line = (
+                    "# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl)"
                 )
-                cw.emit()
             elif cg_module.license == "LGPL-3":
-                cw.emit(
-                    "# License LGPL-3.0 or later" " (https://www.gnu.org/licenses/lgpl)"
+                licence_line = (
+                    "# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl)"
                 )
-                cw.emit()
             else:
+                licence_line = ""
                 _logger.warning(f"License {cg_module.license} not supported.")
 
-            if component:
-                for module in lst_module:
-                    cw.emit(f"from . import {module}")
-            elif lst_module:
-                cw.emit(f"from . import {', '.join(lst_module)}")
-            for extra_import in self._dct_extra_module_init_path.get(component, []):
-                cw.emit(extra_import)
+            cw = CodeWriter()
+            if licence_line:
+                cw.emit(licence_line)
+                # The blank line separates the licence from the imports: a
+                # file with nothing else ends on the licence line
+                if lst_line:
+                    cw.emit()
+            for line in lst_line:
+                cw.emit(line)
             self.write_file_str(init_path, cw.render())
 
     def flake8_check(self):
