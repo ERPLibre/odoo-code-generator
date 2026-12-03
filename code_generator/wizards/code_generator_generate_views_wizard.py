@@ -2894,9 +2894,12 @@ pass''',
         except:
             pass
 
-        view_mode = ",".join(
-            lst_first_view_generated + sorted(lst_second_view_generated, reverse=True)
-        )
+        # The list view comes right after kanban, then the others in reverse
+        # name order: timeline, pivot, graph, form, calendar, activity
+        lst_second_view_generated = [
+            a for a in lst_second_view_generated if a == "list"
+        ] + sorted([a for a in lst_second_view_generated if a != "list"], reverse=True)
+        view_mode = ",".join(lst_first_view_generated + lst_second_view_generated)
         view_type = "form" if "form" in lst_view_generated else lst_view_generated[0]
 
         # Create menu
