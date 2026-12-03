@@ -68,7 +68,6 @@ class CodeGeneratorView(models.Model):
         selection=[
             ("activity", "Activity"),
             ("calendar", "Calendar"),
-            ("diagram", "Diagram"),
             ("form", "Form"),
             ("graph", "Graph"),
             ("kanban", "Kanban"),
