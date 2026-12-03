@@ -933,7 +933,11 @@ class CodeGeneratorWriter(models.Model):
                                 (
                                     dct_field_data,
                                     dct_field_data_one2many,
-                                ) = self._get_field_data(module, model_id)
+                                ) = self._get_field_data(
+                                    module,
+                                    model_id,
+                                    {m.model for m in lst_model_id[i + 1 :]},
+                                )
 
                                 if dct_field_data_one2many:
                                     dct_model_one2many[model_id.model] = (
@@ -951,10 +955,10 @@ class CodeGeneratorWriter(models.Model):
                                 if i >= len(lst_model_id) - 1 and dct_model_one2many:
                                     cw.emit()
                                     cw.emit(
-                                        "# Added one2many field,"
-                                        " many2one need to be create"
-                                        " before add one2many"
+                                        "# Added once every model exists: a"
+                                        " one2many needs its many2one,"
                                     )
+                                    cw.emit("# a relational field its comodel")
                                     for (
                                         model_name,
                                         dct_field,
@@ -1463,7 +1467,14 @@ class CodeGeneratorWriter(models.Model):
         else:
             cw.emit(f'"{key}": {value},')
 
-    def _get_field_data(self, module, model_id):
+    def _get_field_data(self, module, model_id, set_model_later=None):
+        """Split the fields of model_id written in its add_update_model from
+        those written once every model exists. The second set holds the
+        one2many fields, whose many2one may live on another model, and the
+        many2one and many2many fields whose comodel is in set_model_later,
+        the models the hook creates after model_id: Odoo refuses a manual
+        field whose comodel does not exist yet."""
+        set_model_later = set_model_later or set()
         cg_data = code_generator_data.get_code_generator_data(self.env)
         dct_field_data = {}
         dct_field_data_one2many = {}
@@ -1658,8 +1669,10 @@ class CodeGeneratorWriter(models.Model):
                 )
                 dct_field_value["selection"] = str(field_selection.get("selection"))
 
-            # Separate queue to thread the information, one2many will be at the end
-            if field_id.ttype == "one2many":
+            if field_id.ttype == "one2many" or (
+                field_id.ttype in ("many2one", "many2many")
+                and field_id.relation in set_model_later
+            ):
                 dct_field_data_one2many[field_id.name] = dct_field_value
             else:
                 dct_field_data[field_id.name] = dct_field_value
