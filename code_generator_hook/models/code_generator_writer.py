@@ -545,9 +545,10 @@ class CodeGeneratorWriter(models.Model):
             cw.emit()
             cw.emit(f"def {method_name}(env):")
             with cw.indent():
+                # Blank lines of the hook code are kept: the formatter that
+                # runs on the written module drops those after the def line
                 for hook_line in hook_code.split("\n"):
-                    if hook_line.strip():
-                        cw.emit(hook_line)
+                    cw.emit(hook_line.rstrip())
                 with cw.indent():
                     if method_name == "pre_init_hook":
                         self.write_extra_pre_init_hook(module, cw)
