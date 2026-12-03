@@ -82,80 +82,18 @@ class CodeGeneratorWriter(models.Model):
 
         cg_data = code_generator_data.get_code_generator_data(self.env)
 
-        #
-        # template scss
-        #
-        lst_template_xml = []
-
-        # website.assets_frontend
-        lst_link = [
-            E.link(
-                {
-                    "rel": "stylesheet",
-                    "type": "text/scss",
-                    "href": f"/{module.name}/static/src/scss/_variables.scss",
-                }
-            ),
-            E.link(
-                {
-                    "rel": "stylesheet",
-                    "type": "text/scss",
-                    "href": f"/{module.name}/static/src/scss/custom.scss",
-                }
-            ),
-        ]
-
-        lst_xpath = [
-            E.xpath({"expr": "//link[last()]", "position": "after"}, *lst_link),
-        ]
-        template_xml = E.template(
-            {
-                "id": f"{module.name}_assets_frontend",
-                "inherit_id": "website.assets_frontend",
-                "name": module.display_name,
-                "active": "True",
-            },
-            *lst_xpath,
+        # The theme's stylesheets join the asset bundles from the manifest:
+        # its palette among the primary variables, after the website's own,
+        # and its styles in the frontend bundle
+        cg_data.add_manifest_asset(
+            "web._assets_primary_variables",
+            f"{module.name}/static/src/scss/primary_variables.scss",
         )
-        lst_template_xml.append(template_xml)
-
-        # website.assets_primary_variables
-        lst_link = [
-            E.link(
-                {
-                    "rel": "stylesheet",
-                    "type": "text/scss",
-                    "href": f"/{module.name}/static/src/scss/primary_variables.scss",
-                }
-            ),
-        ]
-
-        lst_xpath = [
-            E.xpath(
-                {
-                    "expr": "//link[@href='/website/static/src/scss/primary_variables.scss']",
-                    "position": "replace",
-                },
-                *lst_link,
-            ),
-        ]
-        template_xml = E.template(
-            {
-                "id": f"{module.name}_assets_primary_variables",
-                "inherit_id": "website._assets_primary_variables",
-            },
-            *lst_xpath,
-        )
-        lst_template_xml.append(template_xml)
-
-        module_file = E.odoo({}, *lst_template_xml)
-        data_file_path = os.path.join(
-            cg_data.views_path, f"{module.name}_templates.xml"
-        )
-        result = XML_VERSION_HEADER.encode("utf-8") + ET.tostring(
-            module_file, pretty_print=True
-        )
-        cg_data.write_file_binary(data_file_path, result, data_file=True)
+        for file_name in ("_variables.scss", "custom.scss"):
+            cg_data.add_manifest_asset(
+                "web.assets_frontend",
+                f"{module.name}/static/src/scss/{file_name}",
+            )
 
     def set_module_python_file(self, module):
         super(CodeGeneratorWriter, self).set_module_python_file(module)
@@ -204,121 +142,42 @@ class CodeGeneratorWriter(models.Model):
         cg_data.write_file_str(file_path, cw.render())
 
         # primary_variables.scss files
+        # A palette is a map of named colors o-color-1 to o-color-5 that
+        # extends $o-color-palettes; the website values preset selects it,
+        # and $o-selected-color-palettes-names lists it in the editor
+        palette_name = f"{module.name}-1"
         cw = CodeWriter()
         file_path = os.path.join(cg_data.css_path, "primary_variables.scss")
-        cw.emit("$o-theme-layout: 'full';")
-        cw.emit("//$o-theme-navbar-height: 300px;")
-        cw.emit()
         cw.emit("//" + "-" * 78)
-        cw.emit_wrapped_text(
-            "Colors",
-            prefix="// ",
-            indent_after_first=True,
-        )
+        cw.emit("// Presets")
         cw.emit("//" + "-" * 78)
         cw.emit()
-        cw.emit("// Extend default color palettes with website-related colors")
-        cw.emit("$-palettes: ();")
-        cw.emit("@each $palette in $o-color-palettes {")
+        cw.emit("$o-website-values-palettes: (")
         with cw.indent():
-            cw.emit("$-palettes: append($-palettes, map-merge((")
+            cw.emit("(")
             with cw.indent():
-                cw.emit(f"'body': {module.theme_website_body_color},")
-                cw.emit(f"'menu': {module.theme_website_menu_color},")
-                cw.emit(f"'footer': {module.theme_website_footer_color},")
-                cw.emit(f"'text': {module.theme_website_text_color},")
-                cw.emit(f"'alpha': {module.theme_website_primary_color},")
-                cw.emit(f"'beta': {module.theme_website_secondary_color},")
-                cw.emit(f"'gamma': {module.theme_website_extra_1_color},")
-                cw.emit(f"'delta': {module.theme_website_extra_2_color},")
-                cw.emit(f"'epsilon': {module.theme_website_extra_3_color},")
-                cw.emit(f"'h1': null, // Default to text")
-                cw.emit(f"'h2': null, // Default to h1")
-                cw.emit(f"'h3': null, // Default to h2")
-                cw.emit(f"'h4': null, // Default to h3")
-                cw.emit(f"'h5': null, // Default to h4")
-                cw.emit(f"'h6': null, // Default to h5")
-            cw.emit("), $palette));")
-        cw.emit("}")
+                cw.emit(f"'color-palettes-name': '{palette_name}',")
+            cw.emit("),")
+        cw.emit(");")
         cw.emit()
-        cw.emit("$o-color-palettes: $-palettes;")
+        cw.emit("//" + "-" * 78)
+        cw.emit("// Colors")
+        cw.emit("//" + "-" * 78)
         cw.emit()
-        cw.emit("$o-theme-color-palettes: ();")
-        cw.emit("@each $-palette in $-palettes {")
+        cw.emit("$o-color-palettes: map-merge($o-color-palettes, (")
         with cw.indent():
-            cw.emit(
-                "$o-theme-color-palettes: append($o-theme-color-palettes,"
-                " map-merge($-palette, ("
-            )
+            cw.emit(f"'{palette_name}': (")
             with cw.indent():
-                cw.emit("'primary': map-get($-palette, 'alpha'),")
-                cw.emit("'secondary': map-get($-palette, 'beta'),")
-            cw.emit(")));")
-        cw.emit("}")
+                cw.emit(f"'o-color-1': {module.theme_website_primary_color},")
+                cw.emit(f"'o-color-2': {module.theme_website_secondary_color},")
+                cw.emit(f"'o-color-3': {module.theme_website_extra_1_color},")
+                cw.emit(f"'o-color-4': {module.theme_website_body_color},")
+                cw.emit(f"'o-color-5': {module.theme_website_text_color},")
+            cw.emit("),")
+        cw.emit("));")
         cw.emit()
         cw.emit(
-            "// By default, all user color palette values are null. Each null"
-            " value is"
+            "$o-selected-color-palettes-names:"
+            f" append($o-selected-color-palettes-names, '{palette_name}');"
         )
-        cw.emit(
-            "// automatically replaced with corresponding color of chosen"
-            " color palette."
-        )
-        cw.emit("$o-user-color-palette: () !default;")
-        cw.emit()
-        cw.emit(
-            "// By default, all user theme color palette values are null. Each"
-            " null value"
-        )
-        cw.emit(
-            "// is automatically replaced with corresponding color of chosen"
-            " theme color"
-        )
-        cw.emit("// palette.")
-        cw.emit("$o-user-theme-color-palette: () !default;")
-        cw.emit()
-        cw.emit("//" + "-" * 78)
-        cw.emit_wrapped_text(
-            "Fonts",
-            prefix="// ",
-            indent_after_first=True,
-        )
-        cw.emit("//" + "-" * 78)
-        cw.emit()
-        cw.emit("$o-theme-fonts: (")
-        with cw.indent():
-            cw.emit(
-                '(-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Noto,'
-                ' "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji",'
-                ' "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"), //'
-                " This is BS default"
-            )
-            cw.emit("('Open Sans', sans-serif),")
-            cw.emit("('Source Sans Pro', sans-serif),")
-            cw.emit("('Raleway', sans-serif),")
-            cw.emit("('Noto Serif', serif),")
-            cw.emit("('Arvo', Times, serif),")
-        cw.emit(") !default;")
-        cw.emit("$o-theme-font-urls: (")
-        with cw.indent():
-            cw.emit("null,")
-            cw.emit("'Open+Sans:400,400i,700,700i',")
-            cw.emit("'Source+Sans+Pro:400,400i,700,700i',")
-            cw.emit("'Raleway:400,400i,700,700i',")
-            cw.emit("'Noto+Serif:400,400i,700,700i',")
-            cw.emit("'Arvo:400,400i,700,700i',")
-        cw.emit(") !default;")
-        cw.emit("$o-theme-font-names: (")
-        with cw.indent():
-            cw.emit("'Bootstrap',")
-            cw.emit("'Open Sans',")
-            cw.emit("'Source Sans Pro',")
-            cw.emit("'Raleway',")
-            cw.emit("'Noto Serif',")
-            cw.emit("'Arvo',")
-        cw.emit(") !default;")
-        cw.emit("$o-theme-font-number: 1 !default;")
-        cw.emit("$o-theme-headings-font-number: 1 !default;")
-        cw.emit("$o-theme-buttons-font-number: 1 !default;")
-        cw.emit("$o-theme-navbar-font-number: 1 !default;")
         cg_data.write_file_str(file_path, cw.render())
