@@ -745,10 +745,12 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
         if not has_sequence:
             lst_order_field_id = [[], [], []]
             # code_generator_form_simple_view_sequence all -1, default value
-            # Move rec_name in beginning
+            # Move rec_name in beginning, the form title. A model that sets no
+            # rec_name gets Odoo's default _rec_name, its "name" field.
             # Move one2many at the end
+            rec_name = model_created.rec_name or "name"
             for field_id in model_created_fields:
-                if field_id.name == model_created.rec_name:
+                if field_id.name == rec_name:
                     # TODO write this value
                     lst_order_field_id[0].append(field_id.id)
                     # field_id.code_generator_form_simple_view_sequence = 0
