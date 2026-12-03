@@ -1917,12 +1917,16 @@ _logger = logging.getLogger(__name__)"""
                         str_arch_base = str_arch_base[len(XML_VERSION_STR) :]
                     # TODO retransform xml to format correctly
                     # TODO check where put data
+                    # A <data> root only groups the xpaths of an inherited
+                    # view, whose record writes them directly. Odoo 18 stores
+                    # arch_db serialized again, without a final line feed.
                     str_data_begin = "<data>\n"
-                    str_data_end = "</data>\n"
+                    str_data_end = "</data>"
+                    str_arch_trimmed = str_arch_base.rstrip()
                     if str_arch_base.startswith(
                         str_data_begin
-                    ) and str_arch_base.endswith(str_data_end):
-                        str_arch_base = str_arch_base[
+                    ) and str_arch_trimmed.endswith(str_data_end):
+                        str_arch_base = str_arch_trimmed[
                             len(str_data_begin) : -len(str_data_end)
                         ]
                     dct_replace[uid] = self._setup_xml_indent(str_arch_base, indent=3)
