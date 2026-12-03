@@ -1927,6 +1927,10 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                 " already exist."
             )
 
+        # Odoo has no timeline view type: web_timeline declares it, so the
+        # generated module cannot load this view without that dependency
+        module.add_module_dependency("web_timeline")
+
         return view_value
 
     def _generate_xml_button(self, item, model_id, lst_child_update=None):
