@@ -796,29 +796,25 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                 lambda x: x.code_generator_form_simple_view_sequence,
             )
 
-        lst_button_box = []
+        # An archivable record shows the "Archived" ribbon once archived. The
+        # ribbon is a direct child of the sheet, as in Odoo 18's own forms:
+        # inside div[name=button_box] it would become a stat button slot,
+        # hidden in a dialog and moved to the "More" dropdown.
         for field_id in field_sorted_ids:
             if field_id.name in lst_field_to_transform_button_box:
-                item_field = E.field(
-                    {"name": field_id.name, "widget": "boolean_button"}
+                lst_item_sheet.append(
+                    E.field({"name": field_id.name, "invisible": "1"})
                 )
-                item_button = E.button(
-                    {
-                        "class": "oe_stat_button",
-                        "icon": "fa-archive",
-                        "name": "toggle_active",
-                        "type": "object",
-                    },
-                    item_field,
+                lst_item_sheet.append(
+                    E.widget(
+                        {
+                            "name": "web_ribbon",
+                            "title": "Archived",
+                            "bg_color": "text-bg-danger",
+                            "invisible": field_id.name,
+                        }
+                    )
                 )
-                lst_button_box.append(item_button)
-
-        if lst_button_box:
-            item = E.div(
-                {"class": "oe_button_box", "name": "button_box"},
-                *lst_button_box,
-            )
-            lst_item_sheet.append(item)
 
         # First is title
         lst_field_continue = [
