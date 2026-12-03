@@ -2394,7 +2394,9 @@ _logger = logging.getLogger(__name__)"""
             rec_name = self._get_rec_name_inherit_model(model)
             if rec_name and rec_name != dct_attr_outside.get("_rec_name"):
                 cw.emit(f"_rec_name = {py_str(rec_name)}")
-            if model.order and model.order != dct_attr_outside.get("_order"):
+            # ir.model.order is required and reflects _order, "id" from
+            # BaseModel for a new model that declares none
+            if model.order and model.order != (dct_attr_outside.get("_order") or "id"):
                 cw.emit(f"_order = {py_str(model.order)}")
 
             # TODO _order, _local_fields, _period_number, _inherits, _log_access, _auto, _parent_store

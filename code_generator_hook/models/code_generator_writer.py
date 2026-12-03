@@ -1355,7 +1355,15 @@ class CodeGeneratorWriter(models.Model):
             dct_model_data["description"] = model_id.description
         if module.template_auto_export_data and not module.template_ignore_export_data:
             dct_model_data["nomenclator"] = True
-        if model_id.order:
+        # ir.model.order is required and reflects the inherited _order, "id"
+        # from BaseModel: only an order that the template module sets is kept
+        default_order = (
+            self._get_attr_outside_module(
+                model_id.model, "_order", module.template_module_name or module.name
+            )
+            or "id"
+        )
+        if model_id.order and model_id.order != default_order:
             dct_model_data["order"] = model_id.order
         if application_name.lower() == "demo":
             dct_model_data["menu_name_keep_application"] = True
