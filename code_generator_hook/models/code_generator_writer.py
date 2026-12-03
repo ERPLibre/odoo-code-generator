@@ -1571,7 +1571,10 @@ class CodeGeneratorWriter(models.Model):
                         dct_field_value[attr] = item
 
                 default_value = ast_attr.get("default")
-                if default_value:
+                # The rule of add_update_model, which applies the default of a
+                # template field: any truthy value, and an integer 0 (type()
+                # excludes the bool False)
+                if default_value or type(default_value) is int:
                     if type(default_value) is str and (
                         default_value.startswith("lambda ")
                         or default_value.startswith("date.")

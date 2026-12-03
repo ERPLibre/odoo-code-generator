@@ -736,7 +736,11 @@ class CodeGeneratorModule(models.Model):
 
     def _update_dict(self, key_name, field_info, value_field_id):
         filter_field_attribute = field_info.get(key_name)
-        if filter_field_attribute:
+        # An integer default of 0 is a value, that ir.model.fields stores as
+        # the string "0"; any other falsy value leaves the key unset
+        if filter_field_attribute or (
+            key_name == "default" and type(filter_field_attribute) is int
+        ):
             value_field_id[key_name] = filter_field_attribute
 
     @api.model_create_multi
