@@ -1339,7 +1339,9 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
                     )
                     lst_field_group_field.append(group_field_xml)
 
-            if field_id.ttype in ["many2many", "one2many"]:
+            # The search panel filters on many2one, many2many and selection
+            # fields only: Odoo refuses a one2many there when the view opens
+            if field_id.ttype == "many2many":
                 search_panel_xml = E.field(
                     {
                         "name": field_id.name,
