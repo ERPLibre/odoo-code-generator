@@ -915,29 +915,44 @@ class CodeGeneratorWriter(models.Model):
         comment = ET.Comment(" Add snippets to menu ")
         lst_template_xml.append(comment)
 
+        # The editor of website.snippets has two panels: <snippets
+        # id="snippet_structure"> for the building blocks, shown by group,
+        # and <snippets id="snippet_content"> for the inner blocks. A
+        # building block without a group appears in no category of the
+        # panel, so the structure, feature and effect types join "content".
+        dct_snippet_panel = {
+            "structure": ("snippet_structure", "content"),
+            "content": ("snippet_content", None),
+            "feature": ("snippet_structure", "content"),
+            "effect": ("snippet_structure", "content"),
+        }
         for (
             snippet_type,
             lst_snippet_id_by_type,
         ) in dct_snippet_content.items():
             lst_link = []
             if lst_snippet_id_by_type:
+                panel_id, group = dct_snippet_panel[snippet_type]
                 for snippet_id in lst_snippet_id_by_type:
                     xml_id = snippet_id.get_snippet_template_xml_id()
 
-                    xml_t = E.t(
-                        {
-                            "t-snippet": (
-                                f"{snippet_id.code_generator_id.name}.{xml_id}"
-                            ),
-                            "t-thumbnail": f"/{snippet_id.code_generator_id.name}/static/description/icon.png",
-                        }
+                    dct_t = {
+                        "t-snippet": (f"{snippet_id.code_generator_id.name}.{xml_id}"),
+                        "string": snippet_id.module_snippet_name.replace(
+                            "_", " "
+                        ).title(),
+                    }
+                    if group:
+                        dct_t["group"] = group
+                    dct_t["t-thumbnail"] = (
+                        f"/{snippet_id.code_generator_id.name}/static/description/icon.png"
                     )
-                    lst_link.append(xml_t)
+                    lst_link.append(E.t(dct_t))
 
                 lst_xpath = [
                     E.xpath(
                         {
-                            "expr": f"//div[@id='snippet_{snippet_type}']/div[hasclass('o_panel_body')]",
+                            "expr": f"//snippets[@id='{panel_id}']",
                             "position": "inside",
                         },
                         *lst_link,
