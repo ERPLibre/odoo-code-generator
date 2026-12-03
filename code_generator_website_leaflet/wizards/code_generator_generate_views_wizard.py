@@ -80,7 +80,9 @@ class CodeGeneratorGenerateViewsWizard(models.TransientModel):
             [
                 {
                     "name": f"{model_name_str}_geoengine",
-                    "type": "form",
+                    # base_geoengine declares this view type; Odoo checks
+                    # that a view's root node matches its type
+                    "type": "geoengine",
                     "model": model_name,
                     "arch": str_arch,
                     "m2o_model": model_created.id,
