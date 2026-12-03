@@ -476,6 +476,12 @@ class ExtractorView:
                                 self.model_id.enable_activity = True
                                 lst_ignore_node.append(div_xml)
 
+            # Since Odoo 18 a form holds its chatter as one <chatter/> node,
+            # which the view generator writes back from enable_activity
+            for chatter_xml in mydoc.getElementsByTagName("chatter"):
+                self.model_id.enable_activity = True
+                lst_ignore_node.append(chatter_xml)
+
             # Sheet
             lst_sheet_xml = mydoc.getElementsByTagName("sheet")
             has_body_sheet = bool(lst_sheet_xml)
