@@ -1817,6 +1817,18 @@ _logger = logging.getLogger(__name__)"""
             .search([("res_model", "=", model.model)])
             .with_context(lang=None)
         )
+        # Only the actions of the generated module are written: those without
+        # an external id, or with one of the module among all of theirs. An
+        # action of another module on the same model, the parent's in an
+        # inheriting module, stays in its own module.
+        dct_act_window_xml_ids = act_window_ids._get_external_ids()
+        act_window_ids = act_window_ids.filtered(
+            lambda act_window: not dct_act_window_xml_ids[act_window.id]
+            or any(
+                xml_id.split(".")[0] == module.name
+                for xml_id in dct_act_window_xml_ids[act_window.id]
+            )
+        )
         server_action_ids = model.o2m_server_action.with_context(lang=None)
 
         # Remove all field when in inherit if not in whitelist
@@ -1947,7 +1959,15 @@ _logger = logging.getLogger(__name__)"""
         for act_window in act_window_ids:
             # Use descriptive method when contain this attributes, not supported in simplify view
 
-            record_id = self._get_id_view_model_data(
+            # The module's own external id, not the oldest one of the action
+            record_id = next(
+                (
+                    xml_id.split(".", 1)[1]
+                    for xml_id in dct_act_window_xml_ids[act_window.id]
+                    if xml_id.split(".")[0] == module.name
+                ),
+                None,
+            ) or self._get_id_view_model_data(
                 act_window, model="ir.actions.act_window", is_internal=True
             )
             if not record_id:
